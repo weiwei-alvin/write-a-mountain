@@ -1,3 +1,4 @@
+import { Flow } from './flow.mjs';
 import { Rain, rainCells } from './rain.mjs';
 import { terrain } from './terrain.mjs';
 
@@ -7,11 +8,19 @@ export class WritingWorld {
   water = [];
   current = this.mountain;
   heights = null;
+  flow = null;
 
   raise() {
     if (this.current !== this.mountain) throw new Error('Only mountain strokes can raise terrain');
+    this.flow = null;
     this.heights = terrain(this.mountain);
     return this.heights;
+  }
+
+  stepFlow(rainIncrement) {
+    if (!this.heights) throw new Error('Raise terrain before simulating water');
+    this.flow ??= new Flow(this.heights);
+    this.flow.step(rainIncrement);
   }
 
   continueWriting() {
@@ -35,6 +44,7 @@ export class WritingWorld {
   }
 
   reset() {
+    this.flow = null;
     this.rain = null;
     this.mountain.length = this.water.length = 0;
     this.current = this.mountain;
