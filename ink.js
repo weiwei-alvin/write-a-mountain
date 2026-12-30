@@ -1,3 +1,9 @@
+import { WritingWorld } from './world.mjs';
+
+const world = new WritingWorld();
+// Only the local preview exposes the second writing surface until its effect ships.
+const preview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
 const paper = document.querySelector('canvas');
 const ink = paper.getContext('2d');
 ink.lineCap = 'round';
@@ -6,12 +12,12 @@ ink.strokeStyle = '#202020';
 ink.fillStyle = ink.strokeStyle;
 
 // Normalized paper coordinates and milliseconds from the page time origin.
-export const strokes = [];
+export const strokes = world.mountain;
 let pointer = null;
 
 function sample(event) {
   const rect = paper.getBoundingClientRect();
-  const stroke = strokes.at(-1);
+  const stroke = world.current.at(-1);
   const point = {
     x: (event.clientX - rect.left) / rect.width,
     y: (event.clientY - rect.top) / rect.height,
@@ -36,10 +42,10 @@ paper.onpointerdown = event => {
   if (event.timeStamp > writeUntil) return;
   // The paper remains the pointer target below the preview. Restore it
   // synchronously and use this same down event as the first sample.
-  hideTerrain();
+  if (world.current === world.mountain) hideTerrain();
   pointer = event.pointerId;
   paper.setPointerCapture(pointer);
-  strokes.push([]);
+  world.current.push([]);
   sample(event);
 };
 
@@ -54,7 +60,7 @@ paper.onpointerup = event => {
   if (pointer !== event.pointerId) return;
   sample(event);
   pointer = null;
-  idleTimer = setTimeout(() => reveal(true), 1500);
+  if (world.current === world.mountain) idleTimer = setTimeout(() => reveal(true), 1500);
 };
 
 paper.onpointercancel = paper.onlostpointercapture = event => {
@@ -65,7 +71,8 @@ const rewrite = document.querySelector('#rewrite');
 function clearPaper() {
   hideTerrain();
   pointer = null;
-  strokes.length = 0;
+  world.reset();
+  view?.reset();
   ink.clearRect(0, 0, paper.width, paper.height);
 }
 
@@ -84,6 +91,9 @@ activate(rewrite, clearPaper);
 
 const model = document.querySelector('#model');
 const raise = document.querySelector('#raise');
+const next = document.querySelector('#continue');
+const guide = document.querySelector('section span');
+const section = document.querySelector('section');
 const title = document.querySelector('h1');
 const writingTitle = title.innerHTML;
 const orbitHint = document.querySelector('#orbitHint');
@@ -101,6 +111,9 @@ function hideTerrain() {
   model.classList.remove('orbit');
   paper.hidden = false;
   raise.hidden = false;
+  next.hidden = true;
+  section.classList.remove('overlay');
+  if (guide.textContent !== '山') guide.textContent = '山';
   orbitHint.hidden = true;
   if (title.innerHTML !== writingTitle) title.innerHTML = writingTitle;
 }
@@ -110,10 +123,11 @@ function enableOrbit() {
   model.classList.add('orbit');
   title.textContent = strokes.length ? 'shān · mountain' : '';
   orbitHint.hidden = false;
+  next.hidden = !preview || !strokes.length;
 }
 
 async function reveal(automatic) {
-  if (pointer !== null) return;
+  if (pointer !== null || world.current !== world.mountain) return;
   clearTimeout(idleTimer);
   const current = ++revision;
   raise.hidden = true;
@@ -127,7 +141,7 @@ async function reveal(automatic) {
     view ??= createView(model);
     model.hidden = false;
     let finished = false;
-    view.show(strokes, () => {
+    view.show(world.raise(), () => {
       finished = true;
       if (performance.now() >= writeUntil) enableOrbit();
     });
@@ -146,3 +160,19 @@ async function reveal(automatic) {
 }
 
 activate(raise, () => reveal(false));
+
+activate(next, () => {
+  if (next.hidden || !preview || !world.continueWriting()) return;
+  next.hidden = true;
+  model.classList.remove('orbit');
+  orbitHint.hidden = true;
+  title.textContent = '';
+  view.overhead(() => {
+    ink.clearRect(0, 0, paper.width, paper.height);
+    section.classList.add('overlay');
+    guide.textContent = '水';
+    title.innerHTML = 'Write <b lang="zh-Hant">水</b>.';
+    writeUntil = Infinity;
+    paper.hidden = false;
+  });
+});

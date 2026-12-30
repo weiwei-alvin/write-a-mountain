@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
-import { size, width, terrain } from './terrain.mjs';
+import { size, width } from './terrain.mjs';
 
 export function createView(canvas) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
@@ -50,9 +50,8 @@ export function createView(canvas) {
     cancelAnimationFrame(frame);
     drag = null;
   }
-  function show(strokes, onComplete) {
+  function show(field, onComplete) {
     stop();
-    const field = terrain(strokes);
     const position = geometry.attributes.position;
     field.forEach((height,i) => position.setY(i,height));
     position.needsUpdate = true;
@@ -77,5 +76,32 @@ export function createView(canvas) {
     }
     descend();
   }
-  return {show, stop};
+  function overhead(onComplete) {
+    stop();
+    const start = performance.now();
+    const initialTilt = tilt;
+    const initialYaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    function ascend() {
+      const t = reduced.matches ? 1 : Math.min(1, (performance.now()-start)/1000);
+      const remaining = 1 - t*t*(3 - 2*t);
+      yaw = initialYaw * remaining;
+      tilt = initialTilt * remaining;
+      draw();
+      if (t < 1) frame = requestAnimationFrame(ascend);
+      else onComplete();
+    }
+    ascend();
+  }
+
+  function reset() {
+    stop();
+    yaw = tilt = 0;
+    mesh.scale.y = 1;
+    const position = geometry.attributes.position;
+    for (let i = 0; i < position.count; i++) position.setY(i, 0);
+    position.needsUpdate = true;
+    renderer.clear();
+  }
+  return {show, stop, overhead, reset};
 }

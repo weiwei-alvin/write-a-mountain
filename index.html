@@ -20,16 +20,24 @@
   canvas { width: 100%; position: relative; touch-action: none; cursor: crosshair }
   header { gap: 8px }
   h1 { margin-right: auto; font-size: min(6vw,1.6rem) }
-  #raise { background: #333; color: white }
+  #raise, #continue { background: #333; color: white }
   #model { pointer-events: none }
+  .overlay #model { opacity: .35 }
+  .overlay span { z-index: 1; color: #37372d36; pointer-events: none }
+  .overlay canvas:first-of-type { z-index: 2 }
+  @media(max-width: 460px) {
+    header { flex-wrap: wrap; gap: 6px }
+    header:has(#continue:not([hidden])) h1 { font-size: 5vw }
+    button { padding: 0 9px; font-size: 14px }
+  }
   #model.orbit { pointer-events: auto; cursor: grab }
   #orbitHint { position: absolute; top: 100%; width: 100%; text-align: center;
     margin: 8px 0 0; font-size: .9rem; color: #555 }
   #model:active { cursor: grabbing }
-  @media(max-width: 380px) { button { padding: 0 9px } }
+
 </style>
 <main>
-  <header><h1 aria-live="polite">Write <b lang="zh-Hant">山</b>.</h1><button id="raise">Raise</button><button id="rewrite">Rewrite</button></header>
+  <header><h1 aria-live="polite">Write <b lang="zh-Hant">山</b>.</h1><button id="raise">Raise</button><button id="continue" hidden>Continue</button><button id="rewrite">Rewrite</button></header>
   <section aria-label="Writing paper">
     <span aria-hidden="true" lang="zh-Hant">山</span>
     <canvas width="1440" height="1440" aria-label="Draw with a mouse, pen or finger"></canvas>
