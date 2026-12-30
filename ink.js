@@ -56,8 +56,18 @@ paper.onpointercancel = paper.onlostpointercapture = event => {
   if (pointer === event.pointerId) pointer = null;
 };
 
-document.querySelector('button').onclick = () => {
+const rewrite = document.querySelector('button');
+function clearPaper() {
   pointer = null;
   strokes.length = 0;
   ink.clearRect(0, 0, paper.width, paper.height);
-};
+}
+
+rewrite.onclick = clearPaper;
+// A tap just after a fast stroke can end without a synthesized click.
+rewrite.addEventListener('touchend', event => {
+  const touch = event.changedTouches[0];
+  if (event.touches.length || document.elementFromPoint(touch.clientX, touch.clientY) !== rewrite) return;
+  event.preventDefault(); // Avoid clearing a fresh stroke with a later click.
+  clearPaper();
+}, { passive: false });
