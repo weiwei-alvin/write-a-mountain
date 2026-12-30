@@ -25,14 +25,9 @@ with sync_playwright() as pw:
         }""",strokes)
         page.locator('#raise').click()
         model = page.locator('#model')
-        model.wait_for(state='visible',timeout=10000)
+        page.locator('#model.orbit').wait_for(state='visible',timeout=10000)
         rect = model.bounding_box()
         assert rect['width']==720
-        x,y = rect['x']+360,rect['y']+180
-        page.mouse.move(x,y)
-        page.mouse.down()
-        page.mouse.move(x,y+320)  # 80 degrees down from the overhead view
-        page.mouse.up()
         path = out/(name+'.png')
         model.screenshot(path=path)
         page.locator('#rewrite').click()

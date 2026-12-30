@@ -29,12 +29,11 @@ with sync_playwright() as pw:
     drag(140,330,3,17)
     tap('#raise')
     model = page.locator('#model')
-    model.wait_for(state='visible',timeout=10000)
-    page.wait_for_timeout(800)
-    page.screenshot(path=out/'touch-top.png')
+    page.locator('#model.orbit').wait_for(state='visible',timeout=10000)
+    page.screenshot(path=out/'touch-front.png')
     drag(120,450,8,0)
     page.screenshot(path=out/'touch-side.png')
-    a,b = [Image.open(out/f'touch-{name}.png').convert('L') for name in ['top','side']]
+    a,b = [Image.open(out/f'touch-{name}.png').convert('L') for name in ['front','side']]
     changed = sum(ImageChops.difference(a,b).histogram()[10:])
     assert changed>3000
     tap('#rewrite')

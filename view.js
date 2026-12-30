@@ -50,7 +50,7 @@ export function createView(canvas) {
     cancelAnimationFrame(frame);
     drag = null;
   }
-  function show(strokes) {
+  function show(strokes, onComplete) {
     stop();
     const field = terrain(strokes);
     const position = geometry.attributes.position;
@@ -59,15 +59,23 @@ export function createView(canvas) {
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
     yaw = tilt = 0;
-    const start = performance.now();
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function rise() {
-      const progress = reduced ? 1 : Math.min(1,(performance.now()-start)/500);
-      mesh.scale.y = Math.max(.001,1-(1-progress)**3);
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const endTilt = THREE.MathUtils.degToRad(80);
+    let start;
+    function descend() {
+      const elapsed = start === undefined ? 0 : performance.now() - start;
+      const t = reduced.matches ? 1 : Math.min(1, elapsed / 3000);
+      // Render fewer pixels while moving. Keep the final projection at full resolution.
+      const pixels = t < 1 ? 480 : 960;
+      if (canvas.width !== pixels) renderer.setSize(pixels, pixels, false);
+      tilt = endTilt * t * t * (3 - 2 * t);
+      mesh.scale.y = Math.max(.001, 1 - (1 - Math.min(1, 6*t)) ** 3);
       draw();
-      if (progress < 1) frame = requestAnimationFrame(rise);
+      start ??= performance.now();
+      // Give the final mountain frame a paint before exposing the caption.
+      frame = requestAnimationFrame(t < 1 ? descend : onComplete);
     }
-    rise();
+    descend();
   }
   return {show, stop};
 }

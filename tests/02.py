@@ -34,8 +34,7 @@ with sync_playwright() as pw:
 
     def show():
         page.locator('#raise').click()
-        model.wait_for(state='visible',timeout=12000)
-        page.wait_for_timeout(700)
+        page.locator('#model.orbit').wait_for(state='visible',timeout=12000)
 
     def reset():
         page.locator('#rewrite').click()
@@ -58,12 +57,12 @@ with sync_playwright() as pw:
     (out/'input.json').write_text(json.dumps(lines))
     assert len(lines)==3
     show()
-    top = snapshot('top')
-    stroke([(.4,.25),(.53,.6)])
+    front = snapshot('front')
+    stroke([(.4,.25),(.53,.12)])
     side = snapshot('side')
     stroke([(.5,.5),(.78,.5)])
     other = snapshot('orbit')
-    changes = [changed(top,side),changed(side,other)]
+    changes = [changed(front,side),changed(side,other)]
     assert min(changes)>5000
     reset()
     results = []
@@ -91,7 +90,7 @@ with sync_playwright() as pw:
         image = snapshot(name)
         if name=='blank':
             blank = image
-            assert changed(top,blank)>5000
+            assert changed(front,blank)>5000
         else:
             assert changed(image,blank)>100
         reset()

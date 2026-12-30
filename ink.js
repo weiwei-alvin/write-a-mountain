@@ -33,6 +33,10 @@ function sample(event) {
 
 paper.onpointerdown = event => {
   if (pointer !== null || event.button !== 0) return;
+  if (event.timeStamp > writeUntil) return;
+  // The paper remains the pointer target below the preview. Restore it
+  // synchronously and use this same down event as the first sample.
+  hideTerrain();
   pointer = event.pointerId;
   paper.setPointerCapture(pointer);
   strokes.push([]);
@@ -50,6 +54,7 @@ paper.onpointerup = event => {
   if (pointer !== event.pointerId) return;
   sample(event);
   pointer = null;
+  idleTimer = setTimeout(() => reveal(true), 1500);
 };
 
 paper.onpointercancel = paper.onlostpointercapture = event => {
@@ -81,36 +86,63 @@ const model = document.querySelector('#model');
 const raise = document.querySelector('#raise');
 const title = document.querySelector('h1');
 const writingTitle = title.innerHTML;
-let view;
+const orbitHint = document.querySelector('#orbitHint');
+let view, idleTimer, graceTimer;
 let revision = 0;
+let writeUntil = Infinity;
 
 function hideTerrain() {
   revision++;
+  clearTimeout(idleTimer);
+  clearTimeout(graceTimer);
+  writeUntil = Infinity;
   view?.stop();
   model.hidden = true;
+  model.classList.remove('orbit');
   paper.hidden = false;
   raise.hidden = false;
-  title.innerHTML = writingTitle;
+  orbitHint.hidden = true;
+  if (title.innerHTML !== writingTitle) title.innerHTML = writingTitle;
 }
 
-activate(raise, async () => {
+function enableOrbit() {
+  paper.hidden = true;
+  model.classList.add('orbit');
+  title.textContent = strokes.length ? 'shān · mountain' : '';
+  orbitHint.hidden = false;
+}
+
+async function reveal(automatic) {
   if (pointer !== null) return;
+  clearTimeout(idleTimer);
   const current = ++revision;
   raise.hidden = true;
-  title.textContent = 'Loading…';
+  title.textContent = 'Still writing?';
   try {
-    const { createView } = await import('./view.js');
+    const [{createView}] = await Promise.all([
+      import('./view.js'),
+      automatic ? new Promise(resolve => setTimeout(resolve, 300)) : null
+    ]);
     if (current !== revision) return;
     view ??= createView(model);
-    pointer = null;
-    paper.hidden = true;
     model.hidden = false;
-    title.textContent = 'Drag to rotate';
-    view.show(strokes);
+    let finished = false;
+    view.show(strokes, () => {
+      finished = true;
+      if (performance.now() >= writeUntil) enableOrbit();
+    });
+    // Start the grace period only once the first frame has been rendered.
+    writeUntil = performance.now() + 1000;
+    graceTimer = setTimeout(() => {
+      if (finished) enableOrbit();
+      else title.textContent = '';
+    }, 1000);
   } catch (error) {
     if (current !== revision) return;
     hideTerrain();
     title.textContent = 'Cannot load 3D. Check WebGL 2.';
     console.error(error);
   }
-});
+}
+
+activate(raise, () => reveal(false));
