@@ -1,0 +1,95 @@
+{
+  "size": 256,
+  "flowHz": 60,
+  "wetTicks": 240,
+  "ticks": 3600,
+  "threshold": 0.01,
+  "edgeBudget": {
+    "rain": 0.0005,
+    "remaining": 0.0000719844059976932,
+    "outflow": 0.0004279073023196205,
+    "absorbed": 1.0829168268614637e-7
+  },
+  "standard": {
+    "volumes": {
+      "left": 0.42055577115642534,
+      "right": 0.40597331103058665
+    },
+    "lakes": [
+      {
+        "cells": 2197,
+        "minX": 71,
+        "maxX": 115
+      },
+      {
+        "cells": 2100,
+        "minX": 141,
+        "maxX": 181
+      }
+    ],
+    "budget": {
+      "rain": 0.9999999999999966,
+      "remaining": 0.832617713170879,
+      "outflow": 0.012202200524154862,
+      "absorbed": 0.15518008630495356
+    },
+    "maxError": 2.964295475749168e-14,
+    "drift": 0.0006978367062107466
+  },
+  "cut": {
+    "volumes": {
+      "left": 0,
+      "right": 0
+    },
+    "lakes": [],
+    "budget": {
+      "rain": 0.9999999999999966,
+      "remaining": 0,
+      "outflow": 0.828713146527703,
+      "absorbed": 0.17128685347229722
+    },
+    "maxError": 2.1538326677728037e-14,
+    "drift": 0
+  },
+  "skew": {
+    "volumes": {
+      "left": 0.4245203745068357,
+      "right": 0.32149333667697905
+    },
+    "lakes": [
+      {
+        "cells": 2943,
+        "minX": 75,
+        "maxX": 111
+      },
+      {
+        "cells": 1847,
+        "minX": 134,
+        "maxX": 188
+      }
+    ],
+    "budget": {
+      "rain": 0.9999999999999966,
+      "remaining": 0.8081549280522626,
+      "outflow": 0.07238664189311377,
+      "absorbed": 0.11945843005459071
+    },
+    "maxError": 3.452793606584237e-14,
+    "drift": 0.00041736227045075126
+  },
+  "reduction": {
+    "left": 1,
+    "right": 1
+  },
+  "removed": {
+    "xor": 4297,
+    "union": 4297,
+    "fraction": 1
+  },
+  "changed": {
+    "xor": 2911,
+    "union": 5999,
+    "fraction": 0.48524754125687614
+  },
+  "identical": true
+}
