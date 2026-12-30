@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write a Mountain</title>
+<style>
+  body { margin: 0; display: grid; place-items: center; min-height: 100dvh;
+    background: #efeee9; color: #222; font-family: system-ui, sans-serif }
+  main { width: min(94vw, 78dvh, 720px) }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px }
+  h1 { margin: 0; font: 500 1.6rem serif }
+  button { font: inherit; padding: 0 16px; min-height: 44px; color: inherit;
+    background: transparent; border: 1px solid #888; border-radius: 5px; cursor: pointer }
+  button:hover { background: white }
+  section { display: grid; background: #fffef9; user-select: none }
+  canvas, span { grid-area: 1 / 1 }
+  span { place-self: center; font: min(66vw, 55dvh, 504px)/1 serif; color: #e8e6df }
+  canvas { width: 100%; position: relative; touch-action: none; cursor: crosshair }
+</style>
+<main>
+  <header><h1>Write <b lang="zh-Hant">山</b>.</h1><button>Rewrite</button></header>
+  <section aria-label="Writing paper">
+    <span aria-hidden="true" lang="zh-Hant">山</span>
+    <canvas width="1440" height="1440" aria-label="Draw with a mouse, pen or finger"></canvas>
+  </section>
+</main>
+<script type="module" src="./ink.js"></script>
+</html>
