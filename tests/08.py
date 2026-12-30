@@ -111,9 +111,7 @@ def check(page, mode):
     assert title.inner_text()=='shān · mountain'
     orbit_buttons=buttons()
     page.screenshot(path=out/(mode+'-orbit.png'))
-    if public:
-        assert orbit_buttons==['Rewrite'] and '水' not in page.locator('body').inner_text()
-        return dict(visible=orbit_buttons,unfinishedHidden=True)
+    assert '水' not in page.locator('body').inner_text()
     assert orbit_buttons==['Continue','Rewrite']
     page.evaluate('window.initial=readY();window.firstLines=JSON.stringify(lines)')
     assert page.evaluate('initial.length===65536 && initial.every((v,i)=>Number.isFinite(v))')
@@ -137,6 +135,7 @@ def check(page, mode):
         stroke(s)
     page.wait_for_timeout(2300)
     assert title.inner_text()=='Write 水.' and buttons()==['Rewrite']
+    assert not any(label in page.locator('body').inner_text().lower() for label in ('rain','lake','木','火'))
     assert page.evaluate('JSON.stringify(lines)===firstLines')
     changed=page.evaluate('readY().filter((v,i)=>v!==initial[i]).length')
     assert changed==0
@@ -150,11 +149,18 @@ def check(page, mode):
     click('#raise')
     page.locator('#model.orbit').wait_for(timeout=10000)
     assert page.evaluate('''()=>{const expected=generate(lines);return lines.length===1 && readY().every((v,i)=>v===expected[i])}''')
-    if mobile:
+    if mobile or public:
         page.emulate_media(reduced_motion='no-preference')
-    click('#continue')
-    assert paper.is_hidden()
-    click('#rewrite')
+    # Interrupt the return in the same event turn, before slow software
+    # rendering or a round trip to the driver can finish the animation.
+    page.wait_for_function("!matchMedia('(prefers-reduced-motion: reduce)').matches")
+    assert page.evaluate('''() => {
+        document.querySelector('#continue').click();
+        const returning = document.querySelector('canvas').hidden &&
+                          !document.querySelector('#model').classList.contains('orbit');
+        document.querySelector('#rewrite').click();
+        return returning;
+    }''')
     page.wait_for_timeout(1500)
     assert_fresh()
     return dict(orbit=orbit_buttons,changed=changed,cells=65536,inkPixels=pixels,
@@ -163,7 +169,7 @@ def check(page, mode):
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--enable-unsafe-swiftshader'])
     report=dict(browser=browser.version,url=url)
-    for mode in ['desktop','touch','nonlocal']:
+    for mode in ['nonlocal','desktop','touch']:
         mobile=mode=='touch'
         page=browser.new_page(viewport=dict(width=390,height=844) if mobile else dict(width=1280,height=1000),
             is_mobile=mobile,has_touch=mobile,reduced_motion='no-preference' if mode=='desktop' else 'reduce')

@@ -1,8 +1,6 @@
 import { WritingWorld } from './world.mjs';
 
 const world = new WritingWorld();
-// Only the local preview exposes the second writing surface until its effect ships.
-const preview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
 const paper = document.querySelector('canvas');
 const ink = paper.getContext('2d');
@@ -123,7 +121,7 @@ function enableOrbit() {
   model.classList.add('orbit');
   title.textContent = strokes.length ? 'shān · mountain' : '';
   orbitHint.hidden = false;
-  next.hidden = !preview || !strokes.length;
+  next.hidden = !strokes.length;
 }
 
 async function reveal(automatic) {
@@ -162,7 +160,7 @@ async function reveal(automatic) {
 activate(raise, () => reveal(false));
 
 activate(next, () => {
-  if (next.hidden || !preview || !world.continueWriting()) return;
+  if (next.hidden || !world.continueWriting()) return;
   next.hidden = true;
   model.classList.remove('orbit');
   orbitHint.hidden = true;
