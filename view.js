@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
-import { hz, fallTicks } from './rain.mjs';
+import { fallTicks } from './rain.mjs';
 import { size, width } from './terrain.mjs';
 
 export function createView(canvas) {
@@ -114,7 +114,7 @@ export function createView(canvas) {
     position.needsUpdate = true;
     renderer.clear();
   }
-  function rainfall(rain, heights, onComplete) {
+  function rainfall(rain, heights, advanceFlow, onComplete) {
     stop();
     renderer.setSize(480, 480, false);
     const lines = new THREE.BufferGeometry();
@@ -126,12 +126,17 @@ export function createView(canvas) {
     scene.add(streaks);
     const start = performance.now();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function afterRain() {
+      advanceFlow(performance.now()-start);
+      frame = requestAnimationFrame(afterRain);
+    }
     function renderRain() {
       const elapsed = performance.now()-start;
       const t = reduced ? 1 : Math.min(1,elapsed/600);
       tilt = Math.PI/4 * t*t*(3-2*t);
-      rain.advanceTo(elapsed*hz/1000);
+      advanceFlow(elapsed);
       if (rain.done) {
+        frame = requestAnimationFrame(afterRain);
         clearRain();
         renderer.setSize(960, 960, false);
         draw();

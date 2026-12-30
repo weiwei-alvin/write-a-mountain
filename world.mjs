@@ -1,5 +1,5 @@
-import { Flow } from './flow.mjs';
-import { Rain, rainCells } from './rain.mjs';
+import { Flow, flowHz } from './flow.mjs';
+import { Rain, rainCells, hz } from './rain.mjs';
 import { terrain } from './terrain.mjs';
 
 // Only the mountain strokes own the height field. Later ink is a separate layer.
@@ -39,11 +39,38 @@ export class WritingWorld {
     return true;
   }
 
+  #increment = null;
+
+  // Replay every due tick in order, including dry steps after rain stops.
+  advanceFlow(elapsedMs) {
+    if (!this.rain) return;
+    if (hz !== flowHz) throw new Error('Rain and flow tick rates must match');
+    if (!Number.isFinite(elapsedMs) || elapsedMs < 0) throw new RangeError('Invalid time');
+    const target = Math.floor(elapsedMs * flowHz / 1000);
+    const rain = this.rain;
+    for (let t = (this.flow?.tick ?? 0) + 1; t <= target; t++) {
+      const first = rain.arrived;
+      rain.advanceTo(t);
+      if (first === rain.arrived) {
+        this.stepFlow();
+        continue;
+      }
+      this.#increment ??= new Float64Array(this.heights.length);
+      this.#increment.fill(0);
+      for (let i = first; i < rain.arrived; i++) {
+        const drop = rain.drops[i];
+        this.#increment[drop.cell] += drop.amount;
+      }
+      this.stepFlow(this.#increment);
+    }
+  }
+
   get canAdvance() {
     return this.rain?.done === true;
   }
 
   reset() {
+    this.#increment = null;
     this.flow = null;
     this.rain = null;
     this.mountain.length = this.water.length = 0;
