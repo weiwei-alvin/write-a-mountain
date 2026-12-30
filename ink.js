@@ -37,7 +37,8 @@ function sample(event) {
 
 paper.onpointerdown = event => {
   if (pointer !== null || event.button !== 0) return;
-  if (event.timeStamp > writeUntil) return;
+  if (world.rain || event.timeStamp > writeUntil) return;
+  clearTimeout(idleTimer);
   // The paper remains the pointer target below the preview. Restore it
   // synchronously and use this same down event as the first sample.
   if (world.current === world.mountain) hideTerrain();
@@ -58,7 +59,7 @@ paper.onpointerup = event => {
   if (pointer !== event.pointerId) return;
   sample(event);
   pointer = null;
-  if (world.current === world.mountain) idleTimer = setTimeout(() => reveal(true), 1500);
+  idleTimer = setTimeout(world.current === world.mountain ? () => reveal(true) : startRain, 1500);
 };
 
 paper.onpointercancel = paper.onlostpointercapture = event => {
@@ -111,6 +112,7 @@ function hideTerrain() {
   raise.hidden = false;
   next.hidden = true;
   section.classList.remove('overlay');
+  guide.hidden = false;
   if (guide.textContent !== '山') guide.textContent = '山';
   orbitHint.hidden = true;
   if (title.innerHTML !== writingTitle) title.innerHTML = writingTitle;
@@ -174,3 +176,17 @@ activate(next, () => {
     paper.hidden = false;
   });
 });
+
+function startRain() {
+  if (pointer !== null || !world.beginRain()) return;
+  paper.hidden = true;
+  section.classList.remove('overlay');
+  guide.hidden = true;
+  title.textContent = 'Raining…';
+  view.rainfall(world.rain, world.heights, () => {
+    if (!world.canAdvance) return;
+    title.textContent = 'shuǐ · water';
+    model.classList.add('orbit');
+    orbitHint.hidden = false;
+  });
+}

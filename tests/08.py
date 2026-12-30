@@ -1,5 +1,7 @@
 """python tests/08.py http://127.0.0.1:8018/ results (Playwright + Chromium)."""
+import base64
 import json
+from PIL import Image
 import shutil
 import sys
 from pathlib import Path
@@ -33,6 +35,16 @@ proto.getAttribLocation = function(program,name) {
   const loc = get.call(this,program,name);
   if(name==='position') position=loc;
   return loc;
+};
+const arrays = proto.drawArrays;
+window.rainFrames = [];
+proto.drawArrays = function(mode,start,count) {
+  const result = arrays.apply(this,arguments);
+  if(mode===this.LINES && count>0) {
+    rainFrames.push({ms:performance.now(),drops:count/2});
+    if(!window.wet && count>250) window.wet=this.canvas.toDataURL();
+  }
+  return result;
 };
 const draw = proto.drawElements;
 let buffer;
@@ -133,7 +145,7 @@ def check(page, mode):
              [(.78,.28),(.55,.5)],[(.56,.4),(.78,.72)]]
     for s in strokes:
         stroke(s)
-    page.wait_for_timeout(2300)
+    page.wait_for_timeout(200)
     assert title.inner_text()=='Write 水.' and buttons()==['Rewrite']
     assert not any(label in page.locator('body').inner_text().lower() for label in ('rain','lake','木','火'))
     assert page.evaluate('JSON.stringify(lines)===firstLines')
@@ -142,7 +154,27 @@ def check(page, mode):
     pixels=page.evaluate('document.querySelector("canvas").getContext("2d").getImageData(0,0,1440,1440).data.filter((v,i)=>i%4===3&&v>0).length')
     assert pixels>1000
     page.screenshot(path=out/(mode+'-written.png'))
-    click('#rewrite')
+    page.wait_for_function("document.querySelector('h1').textContent==='Raining…'",timeout=5000)
+    assert buttons()==['Rewrite'] and nav.is_hidden() and paper.is_hidden()
+    assert not page.locator('#model.orbit').count()
+    page.wait_for_function('window.wet!==undefined',timeout=6000)
+    shot=out/(mode+'-rain.png')
+    shot.write_bytes(base64.b64decode(page.evaluate('wet.split(",")[1]')))
+    rgb=Image.open(shot).convert('RGB')
+    blue=sum(b>r+30 for r,g,b in rgb.getdata())
+    assert blue>100 and buttons()==['Rewrite']
+    assert title.inner_text()=='Raining…'
+
+    assert page.evaluate('readY().every((v,i)=>v===initial[i])')
+    if mobile:
+        click('#rewrite')
+        page.wait_for_timeout(4800)
+    else:
+        page.locator('#model.orbit').wait_for(timeout=8000)
+        assert title.inner_text()=='shuǐ · water' and buttons()==['Rewrite']
+        assert page.evaluate('readY().every((v,i)=>v===initial[i])')
+        page.screenshot(path=out/(mode+'-dry.png'))
+        click('#rewrite')
     assert_fresh()
     page.screenshot(path=out/(mode+'-reset.png'))
     stroke([(.3,.3)])
@@ -163,8 +195,8 @@ def check(page, mode):
     }''')
     page.wait_for_timeout(1500)
     assert_fresh()
-    return dict(orbit=orbit_buttons,changed=changed,cells=65536,inkPixels=pixels,
-                reset=True,newMeshMatches=True,resetDuringReturn=True,overhead=True)
+    return dict(bluePixels=blue,frames=page.evaluate("rainFrames"),orbit=orbit_buttons,changed=changed,cells=65536,inkPixels=pixels,
+                rain="cancelled" if mobile else "completed",reset=True,newMeshMatches=True,resetDuringReturn=True,overhead=True)
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--enable-unsafe-swiftshader'])

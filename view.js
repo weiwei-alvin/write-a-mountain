@@ -1,4 +1,5 @@
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
+import { hz, fallTicks } from './rain.mjs';
 import { size, width } from './terrain.mjs';
 
 export function createView(canvas) {
@@ -46,7 +47,17 @@ export function createView(canvas) {
     if (e.pointerId === drag?.id) drag = null;
   };
 
+  let streaks;
+  function clearRain() {
+    if (!streaks) return;
+    scene.remove(streaks);
+    streaks.geometry.dispose();
+    streaks.material.dispose();
+    streaks = null;
+  }
+
   function stop() {
+    clearRain();
     cancelAnimationFrame(frame);
     drag = null;
   }
@@ -103,5 +114,47 @@ export function createView(canvas) {
     position.needsUpdate = true;
     renderer.clear();
   }
-  return {show, stop, overhead, reset};
+  function rainfall(rain, heights, onComplete) {
+    stop();
+    renderer.setSize(480, 480, false);
+    const lines = new THREE.BufferGeometry();
+    const points = new THREE.BufferAttribute(new Float32Array(rain.drops.length*6),3);
+    points.setUsage(THREE.DynamicDrawUsage);
+    lines.setAttribute('position',points);
+    streaks = new THREE.LineSegments(lines,new THREE.LineBasicMaterial({color:0x11699a}));
+    streaks.frustumCulled = false;
+    scene.add(streaks);
+    const start = performance.now();
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function renderRain() {
+      const elapsed = performance.now()-start;
+      const t = reduced ? 1 : Math.min(1,elapsed/600);
+      tilt = Math.PI/4 * t*t*(3-2*t);
+      rain.advanceTo(elapsed*hz/1000);
+      if (rain.done) {
+        clearRain();
+        renderer.setSize(960, 960, false);
+        draw();
+        onComplete();
+        return;
+      }
+      let n = 0;
+      for (let i=rain.arrived; i<rain.drops.length; i++) {
+        const drop = rain.drops[i];
+        if (drop.start>rain.tick) break;
+        const age = (rain.tick-drop.start)/fallTicks;
+        const x = (drop.cell%size/(size-1)-.5)*width;
+        const z = (Math.floor(drop.cell/size)/(size-1)-.5)*width;
+        const y = heights[drop.cell]+.8*(1-age*age);
+        points.setXYZ(n++,x,y,z);
+        points.setXYZ(n++,x,y+.025+.065*age,z);
+      }
+      points.needsUpdate = true;
+      lines.setDrawRange(0,n);
+      draw();
+      frame = requestAnimationFrame(renderRain);
+    }
+    renderRain();
+  }
+  return {show, stop, overhead, reset, rainfall};
 }

@@ -1,3 +1,4 @@
+import { Rain, rainCells } from './rain.mjs';
 import { terrain } from './terrain.mjs';
 
 // Only the mountain strokes own the height field. Later ink is a separate layer.
@@ -19,7 +20,22 @@ export class WritingWorld {
     return true;
   }
 
+  rain = null;
+
+  beginRain() {
+    if (this.current !== this.water || this.rain) return false;
+    const cells = rainCells(this.water);
+    if (!cells.length) return false;
+    this.rain = new Rain(cells);
+    return true;
+  }
+
+  get canAdvance() {
+    return this.rain?.done === true;
+  }
+
   reset() {
+    this.rain = null;
     this.mountain.length = this.water.length = 0;
     this.current = this.mountain;
     this.heights = null;
