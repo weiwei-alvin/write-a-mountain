@@ -17,7 +17,7 @@ with sync_playwright() as pw:
       document.addEventListener('pointerup', e => {
         if (e.target.tagName === 'CANVAS') lastUp = e.timeStamp;
       });
-      document.querySelector('button').onpointerdown = e => gaps.push(e.timeStamp-lastUp);
+      document.querySelector('#rewrite').onpointerdown = e => gaps.push(e.timeStamp-lastUp);
       window.onscroll = () => maxScroll = Math.max(maxScroll,Math.abs(scrollY),Math.abs(scrollX));
     }""")
 
@@ -27,7 +27,7 @@ with sync_playwright() as pw:
             points = [] if i == 31 else [dict(x=x, y=580-i*8)]
             cdp.send('Input.dispatchTouchEvent', dict(type=kind, touchPoints=points))
 
-    button = page.locator('button')
+    button = page.locator('#rewrite')
     box = button.bounding_box()
     drag(120)
     for _ in range(5):

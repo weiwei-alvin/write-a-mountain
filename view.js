@@ -1,0 +1,73 @@
+import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
+import { size, width, terrain } from './terrain.mjs';
+
+export function createView(canvas) {
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  renderer.setSize(960, 960, false);
+  renderer.setClearColor(0xfffef9);
+  const camera = new THREE.OrthographicCamera(-1,1,1,-1,.1,12);
+  const scene = new THREE.Scene();
+  const geometry = new THREE.PlaneGeometry(width, width, size-1, size-1);
+  geometry.rotateX(-Math.PI/2);
+  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({color:0xaaaaaa, roughness:1}));
+  const sun = new THREE.DirectionalLight(0xffffff, 3);
+  sun.position.set(-3, 4, 2);
+  scene.add(mesh, sun, new THREE.AmbientLight(0xffffff, .65));
+
+  let yaw, tilt, drag, frame;
+  function draw() {
+    // The first view matches the paper exactly. Fit the corners during orbit.
+    const extent = width/2 * (Math.abs(Math.cos(yaw)) + Math.abs(Math.sin(yaw)));
+    const half = Math.max(extent, extent*Math.cos(tilt) + Math.sin(tilt));
+    camera.zoom = 1/half;
+    camera.updateProjectionMatrix();
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(tilt-Math.PI/2, yaw, 0);
+    camera.position.set(0,0,5).applyQuaternion(camera.quaternion);
+    renderer.render(scene,camera);
+  }
+
+  canvas.onpointerdown = e => {
+    if (drag || e.button !== 0) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = {id:e.pointerId, x:e.clientX, y:e.clientY, yaw, tilt};
+  };
+  canvas.onpointermove = e => {
+    if (e.pointerId !== drag?.id) return;
+    const dx = (e.clientX-drag.x)/canvas.clientWidth;
+    const dy = (e.clientY-drag.y)/canvas.clientHeight;
+    yaw = drag.yaw - dx * Math.PI * 2;
+    // A first horizontal drag should reveal relief even from directly above.
+    const pitch = drag.tilt === 0 ? Math.max(Math.abs(dy), Math.abs(dx)) : dy;
+    tilt = THREE.MathUtils.clamp(drag.tilt + pitch*Math.PI, 0, Math.PI*.46);
+    draw();
+  };
+  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
+    if (e.pointerId === drag?.id) drag = null;
+  };
+
+  function stop() {
+    cancelAnimationFrame(frame);
+    drag = null;
+  }
+  function show(strokes) {
+    stop();
+    const field = terrain(strokes);
+    const position = geometry.attributes.position;
+    field.forEach((height,i) => position.setY(i,height));
+    position.needsUpdate = true;
+    geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
+    yaw = tilt = 0;
+    const start = performance.now();
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function rise() {
+      const progress = reduced ? 1 : Math.min(1,(performance.now()-start)/500);
+      mesh.scale.y = Math.max(.001,1-(1-progress)**3);
+      draw();
+      if (progress < 1) frame = requestAnimationFrame(rise);
+    }
+    rise();
+  }
+  return {show, stop};
+}

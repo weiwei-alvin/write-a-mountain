@@ -56,18 +56,61 @@ paper.onpointercancel = paper.onlostpointercapture = event => {
   if (pointer === event.pointerId) pointer = null;
 };
 
-const rewrite = document.querySelector('button');
+const rewrite = document.querySelector('#rewrite');
 function clearPaper() {
+  hideTerrain();
   pointer = null;
   strokes.length = 0;
   ink.clearRect(0, 0, paper.width, paper.height);
 }
 
-rewrite.onclick = clearPaper;
 // A tap just after a fast stroke can end without a synthesized click.
-rewrite.addEventListener('touchend', event => {
-  const touch = event.changedTouches[0];
-  if (event.touches.length || document.elementFromPoint(touch.clientX, touch.clientY) !== rewrite) return;
-  event.preventDefault(); // Avoid clearing a fresh stroke with a later click.
-  clearPaper();
-}, { passive: false });
+function activate(button, action) {
+  button.onclick = action;
+  button.addEventListener('touchend', event => {
+    const touch = event.changedTouches[0];
+    if (event.touches.length || document.elementFromPoint(touch.clientX, touch.clientY) !== button) return;
+    event.preventDefault();
+    action();
+  }, { passive: false });
+}
+
+activate(rewrite, clearPaper);
+
+const model = document.querySelector('#model');
+const raise = document.querySelector('#raise');
+const title = document.querySelector('h1');
+const writingTitle = title.innerHTML;
+let view;
+let revision = 0;
+
+function hideTerrain() {
+  revision++;
+  view?.stop();
+  model.hidden = true;
+  paper.hidden = false;
+  raise.hidden = false;
+  title.innerHTML = writingTitle;
+}
+
+activate(raise, async () => {
+  if (pointer !== null) return;
+  const current = ++revision;
+  raise.hidden = true;
+  title.textContent = 'Loading…';
+  try {
+    const { createView } = await import('./view.js');
+    if (current !== revision) return;
+    view ??= createView(model);
+    pointer = null;
+    paper.hidden = true;
+    model.hidden = false;
+    title.textContent = 'Drag to rotate';
+    view.show(strokes);
+  } catch (error) {
+    if (current !== revision) return;
+    hideTerrain();
+    title.textContent = 'Cannot load 3D. Check WebGL 2.';
+    console.error(error);
+  }
+});

@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     response = page.goto(url)
     assert response.status == 200
     assert page.locator('h1').inner_text() == 'Write 山.'
-    paper = page.locator('canvas')
+    paper = page.locator('canvas').first
     box = paper.bounding_box()
     page.screenshot(path=out/'load.png')
     page.evaluate("""async () => {
