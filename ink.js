@@ -183,7 +183,10 @@ function startRain() {
   section.classList.remove('overlay');
   guide.hidden = true;
   title.textContent = 'Raining…';
-  view.rainfall(world.rain, world.heights, ms => world.advanceFlow(ms), () => {
+  view.rainfall(world.rain, world.heights, ms => {
+    world.advanceFlow(ms);
+    return world.flow?.depth;
+  }, () => {
     if (!world.canAdvance) return;
     title.textContent = 'shuǐ · water';
     model.classList.add('orbit');
