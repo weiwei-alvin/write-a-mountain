@@ -62,8 +62,18 @@ paper.onpointerup = event => {
   if (pointer !== event.pointerId) return;
   sample(event);
   pointer = null;
-  idleTimer = setTimeout(world.current === world.mountain ? () => reveal(true) : startRain, 1500);
+  idleTimer = setTimeout(onWritingPause, 1500);
 };
+
+function onWritingPause() {
+  if (world.current !== world.mountain) return startRain();
+  // Only gate the automatic camera. Raise works with any stroke count.
+  if (strokes.length < 3) {
+    finishHint.hidden = false;
+    return;
+  }
+  reveal(true);
+}
 
 paper.onpointercancel = paper.onlostpointercapture = event => {
   if (pointer === event.pointerId) pointer = null;
@@ -100,12 +110,14 @@ section.style.backgroundImage = `url(${sheet.toDataURL()})`;
 section.style.backgroundSize = "100% 100%";
 const title = document.querySelector('h1');
 const writingTitle = title.innerHTML;
+const finishHint = document.querySelector('#finishHint');
 const orbitHint = document.querySelector('#orbitHint');
 let view, idleTimer, graceTimer;
 let revision = 0;
 let writeUntil = Infinity;
 
 function hideTerrain() {
+  finishHint.hidden = true;
   maps.invalidate();
   revision++;
   clearTimeout(idleTimer);
@@ -135,6 +147,7 @@ function enableOrbit() {
 async function reveal(automatic) {
   if (pointer !== null || world.current !== world.mountain) return;
   clearTimeout(idleTimer);
+  finishHint.hidden = true;
   const current = ++revision;
   raise.hidden = true;
   title.textContent = 'Still writing?';

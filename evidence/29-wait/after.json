@@ -1,0 +1,47 @@
+{
+  "browser": "156.0.8078.79",
+  "one": {
+    "pauseMs": 10510.100000000559,
+    "count": 1,
+    "editing": true,
+    "preview": false,
+    "openings": 0
+  },
+  "two": {
+    "pauseMs": 10511.700000000186,
+    "count": 2,
+    "editing": true,
+    "preview": false,
+    "openings": 0
+  },
+  "three": {
+    "pauseMs": 3537.800000000745,
+    "count": 3,
+    "editing": false,
+    "preview": true,
+    "openings": 1
+  },
+  "firstPoints": [
+    [
+      0.5,
+      0.11999997669103231
+    ],
+    [
+      0.2299999900104424,
+      0.3499999667014747
+    ],
+    [
+      0.7700000099895575,
+      0.3499999667014747
+    ]
+  ],
+  "autoMs": 2457.5,
+  "manual": {
+    "pauseMs": 1329.2000000001863,
+    "count": 1,
+    "editing": false,
+    "preview": true,
+    "openings": 2
+  },
+  "reset": true
+}
