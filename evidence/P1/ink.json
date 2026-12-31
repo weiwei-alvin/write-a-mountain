@@ -1,0 +1,14 @@
+{
+  "url": "http://127.0.0.1:8015/",
+  "browser": "156.0.8078.79",
+  "status": 200,
+  "duration_ms": 10132.19999999553,
+  "samples": 586,
+  "events": 586,
+  "frame_ms": 16.699999999999932,
+  "within_two": 586,
+  "percent": 100.0,
+  "p95_ms": 13.099999994039536,
+  "rewrite": true,
+  "errors": []
+}

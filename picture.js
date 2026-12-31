@@ -1,4 +1,4 @@
-import {drawSprouts} from './sprouts.js';
+import {write} from './calligraphy.js';
 import { sheet } from './paper.js';
 import { terrain } from './terrain.mjs';
 
@@ -7,21 +7,8 @@ const address = 'https://weiwei-alvin.github.io/write-a-mountain/';
 function drawInk(ctx, strokes, center, side=356) {
   ctx.save();
   ctx.translate(center-side/2, 208-side/2);
-  ctx.scale(side,side);
-  ctx.lineCap = ctx.lineJoin = 'round';
-  ctx.lineWidth = 24/1440;
-  ctx.strokeStyle = ctx.fillStyle = '#202020';
-  for (const stroke of strokes) {
-    if (!stroke.length) continue;
-    const first = stroke[0];
-    ctx.beginPath();
-    ctx.arc(first.x,first.y,ctx.lineWidth/2,0,2*Math.PI);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(first.x,first.y);
-    for (const p of stroke) ctx.lineTo(p.x,p.y);
-    ctx.stroke();
-  }
+  ctx.scale(side/1440,side/1440);
+  write(ctx,strokes);
   ctx.restore();
 }
 
@@ -50,7 +37,7 @@ export function installSave(world, currentView) {
     try {
       status.textContent = 'Preparing your picture…';
       dialog.showModal();
-      const {mountain,water,wood,seedlings} = structuredClone({mountain:world.mountain,water:world.water,wood:world.wood,seedlings:world.seedlings});
+      const {mountain,water,wood} = structuredClone({mountain:world.mountain,water:world.water,wood:world.wood});
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
       canvas.height = 1590;
@@ -70,7 +57,6 @@ export function installSave(world, currentView) {
         const frame = document.createElement('canvas');
         frame.width = frame.height = live ? document.querySelector('#model').width : 960;
         (live ?? preview).capture(frame.getContext('2d'),live ? null : terrain(mountain));
-        if (seedlings.length) drawSprouts(frame.getContext("2d"),seedlings);
         ctx.drawImage(frame,0,390,1080,1080);
       }
       if (wood.length) {

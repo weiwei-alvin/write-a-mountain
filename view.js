@@ -1,3 +1,4 @@
+import {createForest} from './forest.js';
 import { inkMaterial } from './wash.js';
 import { createLake } from './lake.js';
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
@@ -17,7 +18,46 @@ export function createView(canvas) {
 
   const lake = createLake(geometry, mesh.material.uniforms.noise.value);
   scene.add(lake.mesh);
+  const forest=createForest(scene);
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let yaw, tilt, drag, frame;
+  let forestMode=false, growingUntil=0, pendingDrag=0;
+  // Keep terrain, water and tree buffers intact. Only shrink the moving frame.
+  function moving(active) {
+    if (!forestMode) return;
+    const side=active ? 480 : 960;
+    if (canvas.width!==side) renderer.setSize(side,side,false);
+  }
+  function plant(world) {
+    forestMode=true;
+    cancelAnimationFrame(frame);
+    const start=performance.now();
+    forest.plant(world,start/1000);
+    growingUntil=reducedMotion.matches?0:start+2800;
+    function grow() {
+      draw();
+      if (!reducedMotion.matches && performance.now()-start<2800) frame=requestAnimationFrame(grow);
+    }
+    grow();
+  }
+  function finishGrowth() {
+    if (performance.now()<growingUntil) {
+      frame=requestAnimationFrame(()=>{draw();finishGrowth();});
+    }
+  }
+  function look() {
+    cancelAnimationFrame(frame);
+    const start=performance.now();
+    function lower() {
+      const t=reducedMotion.matches?1:Math.min(1,(performance.now()-start)/1500);
+      moving(t<1);
+      tilt=THREE.MathUtils.degToRad(70)*t*t*(3-2*t);
+      draw();
+      if(t<1) frame=requestAnimationFrame(lower);
+      else finishGrowth();
+    }
+    lower();
+  }
   function draw() {
     // The first view matches the paper exactly. Fit the corners during orbit.
     const extent = width/2 * (Math.abs(Math.cos(yaw)) + Math.abs(Math.sin(yaw)));
@@ -27,11 +67,13 @@ export function createView(canvas) {
     camera.rotation.order = 'YXZ';
     camera.rotation.set(tilt-Math.PI/2, yaw, 0);
     camera.position.set(0,0,5).applyQuaternion(camera.quaternion);
+    forest.update(performance.now()/1000+(reducedMotion.matches?3:0),canvas.width*camera.zoom/2);
     renderer.render(scene,camera);
   }
 
   canvas.onpointerdown = e => {
     if (drag || e.button !== 0) return;
+    if (forestMode) {cancelAnimationFrame(frame);finishGrowth();}
     canvas.setPointerCapture(e.pointerId);
     drag = {id:e.pointerId, x:e.clientX, y:e.clientY, yaw, tilt};
   };
@@ -43,10 +85,22 @@ export function createView(canvas) {
     // A first horizontal drag should reveal relief even from directly above.
     const pitch = drag.tilt === 0 ? Math.max(Math.abs(dy), Math.abs(dx)) : dy;
     tilt = THREE.MathUtils.clamp(drag.tilt + pitch*Math.PI, 0, Math.PI*.46);
-    draw();
+    if (!forestMode) return draw();
+    if (!pendingDrag) pendingDrag=requestAnimationFrame(()=>{
+      pendingDrag=0;
+      moving(true);
+      draw();
+    });
   };
   canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
-    if (e.pointerId === drag?.id) drag = null;
+    if (e.pointerId !== drag?.id) return;
+    drag=null;
+    if (forestMode) {
+      cancelAnimationFrame(pendingDrag);
+      pendingDrag=0;
+      moving(false);
+      draw();
+    }
   };
 
   let streaks;
@@ -59,6 +113,8 @@ export function createView(canvas) {
   }
 
   function stop() {
+    cancelAnimationFrame(pendingDrag);
+    pendingDrag=0;
     clearRain();
     lake.mesh.visible = false;
     cancelAnimationFrame(frame);
@@ -105,16 +161,21 @@ export function createView(canvas) {
     function ascend() {
       const t = reduced.matches ? 1 : Math.min(1, (performance.now()-start)/1000);
       const remaining = 1 - t*t*(3 - 2*t);
+      moving(t<1);
       yaw = initialYaw * remaining;
       tilt = initialTilt * remaining;
       draw();
       if (t < 1) frame = requestAnimationFrame(ascend);
-      else onComplete();
+      else {onComplete();finishGrowth();}
     }
     ascend();
   }
 
   function reset() {
+    moving(false);
+    forestMode=false;
+    growingUntil=0;
+    forest.reset();
     stop();
     yaw = tilt = 0;
     mesh.scale.y = 1;
@@ -182,8 +243,9 @@ export function createView(canvas) {
       yaw = 0;
       tilt = THREE.MathUtils.degToRad(80);
     }
+    moving(false);
     draw();
-    ctx.drawImage(canvas, 0, 0);
+    ctx.drawImage(canvas, 0, 0,ctx.canvas.width,ctx.canvas.height);
   }
-  return {show, stop, overhead, reset, rainfall, capture};
+  return {show, stop, overhead, reset, rainfall, capture, plant, look};
 }

@@ -1,4 +1,4 @@
-import {drawSprouts} from './sprouts.js';
+import {mark,write} from './calligraphy.js';
 import { offerDemo } from './demo.js';
 import { installSave } from './picture.js';
 import { simulationView } from './simulation.js';
@@ -10,11 +10,6 @@ const maps = simulationView(world);
 
 const paper = document.querySelector('canvas');
 const ink = paper.getContext('2d');
-ink.lineCap = 'round';
-ink.lineWidth = 24;
-ink.strokeStyle = '#202020';
-ink.fillStyle = ink.strokeStyle;
-
 // Normalized paper coordinates and milliseconds from the page time origin.
 export const strokes = world.mountain;
 let pointer = null;
@@ -29,16 +24,7 @@ function sample(event) {
   };
   const previous = stroke.at(-1) ?? point;
   stroke.push(point);
-  if (previous === point) {
-    ink.beginPath();
-    ink.arc(point.x * paper.width, point.y * paper.height, ink.lineWidth / 2, 0, 2 * Math.PI);
-    ink.fill();
-    return;
-  }
-  ink.beginPath();
-  ink.moveTo(previous.x * paper.width, previous.y * paper.height);
-  ink.lineTo(point.x * paper.width, point.y * paper.height);
-  ink.stroke();
+  mark(ink,previous,point,stroke.at(-3));
 }
 
 paper.onpointerdown = event => {
@@ -67,20 +53,9 @@ paper.onpointerup = event => {
   pointer = null;
   if (world.current === world.wood) {
     guide.hidden = true;
-    const plants = world.plant();
-    if (plants.length) {
-      // Repaint the original ink faintly under the sprouts. Dry strokes stay visible.
-      ink.clearRect(0,0,paper.width,paper.height);
-      ink.save();
-      ink.globalAlpha = .32;
-      for (const stroke of world.wood) {
-        ink.beginPath();
-        ink.moveTo(stroke[0].x*paper.width,stroke[0].y*paper.height);
-        for (const p of stroke) ink.lineTo(p.x*paper.width,p.y*paper.height);
-        ink.stroke();
-      }
-      ink.restore();
-      drawSprouts(ink, plants);
+    if (world.plant().length) {
+      paintWood();
+      view.plant(world);
     }
     return;
   }
@@ -140,7 +115,20 @@ const clearPicture = installSave(world, () => model.hidden ? null : view);
 let revision = 0;
 let writeUntil = Infinity;
 
+function paintWood() {
+  section.classList.add('grove');
+  ink.clearRect(0,0,paper.width,paper.height);
+  ink.save();
+  ink.globalAlpha=.22;
+  write(ink,world.wood);
+  ink.restore();
+  next.textContent='View forest';
+  next.hidden=false;
+}
+
 function hideTerrain() {
+  section.classList.remove('grove');
+  next.textContent='Continue';
   finishHint.hidden = true;
   maps.invalidate();
   revision++;
@@ -207,7 +195,28 @@ async function reveal(automatic) {
 activate(raise, () => reveal(false));
 
 activate(next, () => {
-  if (next.hidden) return;
+  if (next.hidden || pointer!==null) return;
+  if (world.current === world.wood) {
+    maps.close();
+    if (!paper.hidden) {
+      paper.hidden=true;
+      title.textContent='mù · tree';
+      next.textContent='Write more';
+      orbitHint.hidden=false;
+      model.classList.add('orbit');
+      view.look();
+    } else {
+      model.classList.remove('orbit');
+      orbitHint.hidden=true;
+      next.hidden=true;
+      view.overhead(()=>{
+        title.innerHTML='Write <b lang="zh-Hant">木</b>.';
+        paintWood();
+        paper.hidden=false;
+      });
+    }
+    return;
+  }
   const wood = world.current === world.water;
   if (!(wood ? world.beginWood() : world.continueWriting())) return;
   maps.close();

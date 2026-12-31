@@ -35,3 +35,22 @@ for (let i=0;i<6800;i++) {
   pen.stroke();
 }
 export {grain};
+
+// Pale bast fibres and a few longer strands held in the paper mould.
+pen.lineCap='round';
+for(let i=0;i<5100;i++) {
+  const x=random()*1024,y=random()*1024;
+  const angle=random()*Math.PI;
+  const length=4+random()**3*43;
+  pen.save();
+  pen.translate(x,y);
+  pen.rotate(angle);
+  pen.strokeStyle=i%4?'#fffdf6':'#8d754d';
+  pen.lineWidth=.42+random()*.94;
+  pen.globalAlpha=.043+random()*.17;
+  pen.beginPath();
+  pen.moveTo(0,0);
+  pen.bezierCurveTo(length*.21,random()*5-2.5,length*.7,random()*6-3,length,0);
+  pen.stroke();
+  pen.restore();
+}
