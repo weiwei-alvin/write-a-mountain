@@ -1,3 +1,4 @@
+import { installSave } from './picture.js';
 import { simulationView } from './simulation.js';
 import { sheet } from './paper.js';
 import { WritingWorld } from './world.mjs';
@@ -83,6 +84,7 @@ const rewrite = document.querySelector('#rewrite');
 function clearPaper() {
   hideTerrain();
   pointer = null;
+  clearPicture();
   world.reset();
   view?.reset();
   ink.clearRect(0, 0, paper.width, paper.height);
@@ -113,6 +115,7 @@ const writingTitle = title.innerHTML;
 const finishHint = document.querySelector('#finishHint');
 const orbitHint = document.querySelector('#orbitHint');
 let view, idleTimer, graceTimer;
+const clearPicture = installSave(world, () => model.hidden ? null : view);
 let revision = 0;
 let writeUntil = Infinity;
 

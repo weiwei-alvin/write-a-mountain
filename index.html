@@ -51,6 +51,16 @@
     border: 2px solid white; box-shadow: 0 0 0 1px #222; border-radius: 50%; pointer-events: none }
   #scale { width: 35%; height: 7px }
   section:has(#simulation:not([hidden])) #orbitHint { display: none }
+  #save { font-size: .88rem; padding: 0 12px; margin-right: 6px }
+  #picture { width: min(82vw, 52vh); border: 0; padding: 12px; background: #faf8f1; text-align: center }
+  #picture::backdrop { background: #181b1dc4 }
+  #picture img { display: block; width: 100%; -webkit-touch-callout: default }
+  #picture p { margin: 10px 0; font-size: .9rem }
+  #picture a { color: inherit; margin-right: 18px }
+  @media(max-width: 370px) {
+    footer { flex-wrap: wrap }
+    #orbitHint, #finishHint { order: 3; width: 100%; text-align: center }
+  }
   #model:active { cursor: grabbing }
 
 </style>
@@ -77,11 +87,17 @@
       <div id="reading"></div>
     </div>
     <footer>
+      <button id="save">Save</button>
       <p id="finishHint" role="status" hidden>Done? Tap Raise.</p>
       <p id="orbitHint" hidden>Drag to rotate</p>
       <button id="toggle" aria-controls="simulation" aria-expanded="false">See the simulation</button>
     </footer>
   </section>
 </main>
+<dialog id="picture" aria-label="Save picture">
+  <img alt="Your handwriting and landscape">
+  <p>Touch and hold the image to save it.</p>
+  <form method="dialog"><a download="write-a-mountain.png">Download</a><button>Close</button></form>
+</dialog>
 <script type="module" src="./ink.js"></script>
 </html>

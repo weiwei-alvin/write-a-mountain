@@ -60,13 +60,16 @@ export function createView(canvas) {
     cancelAnimationFrame(frame);
     drag = null;
   }
-  function show(field, onComplete) {
-    stop();
+  function setTerrain(field) {
     const position = geometry.attributes.position;
     field.forEach((height,i) => position.setY(i,height));
     position.needsUpdate = true;
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
+  }
+  function show(field, onComplete) {
+    stop();
+    setTerrain(field);
     yaw = tilt = 0;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const endTilt = THREE.MathUtils.degToRad(80);
@@ -160,5 +163,15 @@ export function createView(canvas) {
     }
     renderRain();
   }
-  return {show, stop, overhead, reset, rainfall};
+  // Read the frame in the same task as draw, before WebGL clears its buffer.
+  function capture(ctx, field) {
+    if (field) {
+      setTerrain(field);
+      yaw = 0;
+      tilt = THREE.MathUtils.degToRad(80);
+    }
+    draw();
+    ctx.drawImage(canvas, 0, 0);
+  }
+  return {show, stop, overhead, reset, rainfall, capture};
 }
