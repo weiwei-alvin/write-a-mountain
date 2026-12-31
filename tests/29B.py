@@ -92,11 +92,13 @@ with sync_playwright() as pw:
                 p.wait_for_function("!!log.end",timeout=9000)
                 assert p.evaluate('lines.length===0 && !paper.hidden && model.hidden')
                 data[-1]['end']=p.evaluate('log.end')
+        p.emulate_media(reduced_motion='no-preference')
         enter()
         wait(2.4)
         assert save()==baseline
         enter()
         wait(4.6)
+        assert p.evaluate('!!log.start && !log.peaks')
         assert save()==baseline
         enter()
         wait(3)
@@ -106,6 +108,7 @@ with sync_playwright() as pw:
         p.route('**/demo-frames.webp',lambda r:r.fulfill(body=b'',content_type='image/webp'))
         enter()
         p.wait_for_function("!!log.peaks",timeout=10000)
+        assert p.evaluate('log.peaks-log.start>=1600')
         assert p.evaluate('log.peaks<10000 && lines.length===0')
         data.append(p.evaluate('()=>({fallback:true,ready,...log})'))
         p.screenshot(path=out/'fallback.png')
