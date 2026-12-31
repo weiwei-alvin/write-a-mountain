@@ -1,3 +1,4 @@
+import { sheet } from './paper.js';
 import { WritingWorld } from './world.mjs';
 
 const world = new WritingWorld();
@@ -93,6 +94,8 @@ const raise = document.querySelector('#raise');
 const next = document.querySelector('#continue');
 const guide = document.querySelector('section span');
 const section = document.querySelector('section');
+section.style.backgroundImage = `url(${sheet.toDataURL()})`;
+section.style.backgroundSize = "100% 100%";
 const title = document.querySelector('h1');
 const writingTitle = title.innerHTML;
 const orbitHint = document.querySelector('#orbitHint');

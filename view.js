@@ -1,3 +1,4 @@
+import { inkMaterial } from './wash.js';
 import { createLake } from './lake.js';
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
 import { fallTicks } from './rain.mjs';
@@ -11,10 +12,8 @@ export function createView(canvas) {
   const scene = new THREE.Scene();
   const geometry = new THREE.PlaneGeometry(width, width, size-1, size-1);
   geometry.rotateX(-Math.PI/2);
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({color:0xaaaaaa, roughness:1}));
-  const sun = new THREE.DirectionalLight(0xffffff, 3);
-  sun.position.set(-3, 4, 2);
-  scene.add(mesh, sun, new THREE.AmbientLight(0xffffff, .65));
+  const mesh = new THREE.Mesh(geometry, inkMaterial(scene));
+  scene.add(mesh);
 
   const lake = createLake(geometry);
   scene.add(lake.mesh);
