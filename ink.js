@@ -1,3 +1,4 @@
+import { offerDemo } from './demo.js';
 import { installSave } from './picture.js';
 import { simulationView } from './simulation.js';
 import { sheet } from './paper.js';
@@ -219,3 +220,5 @@ function startRain() {
     orbitHint.hidden = false;
   });
 }
+
+offerDemo(section);
