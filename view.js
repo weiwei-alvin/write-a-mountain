@@ -15,7 +15,7 @@ export function createView(canvas) {
   const mesh = new THREE.Mesh(geometry, inkMaterial(scene));
   scene.add(mesh);
 
-  const lake = createLake(geometry);
+  const lake = createLake(geometry, mesh.material.uniforms.noise.value);
   scene.add(lake.mesh);
   let yaw, tilt, drag, frame;
   function draw() {
@@ -65,6 +65,7 @@ export function createView(canvas) {
     drag = null;
   }
   function setTerrain(field) {
+    mesh.material.paint(field);
     const position = geometry.attributes.position;
     field.forEach((height,i) => position.setY(i,height));
     position.needsUpdate = true;

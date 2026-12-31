@@ -1,6 +1,6 @@
 # Prompt log
 
-This index covers 19 files of recorded user instructions in Traditional Chinese. **原文** marks verbatim text. **摘要** marks a summary written later. **草稿** marks a draft. A request records what was asked for. The [test records](../evidence/) document what was verified.
+This index covers 20 files of recorded user instructions in Traditional Chinese. **原文** marks verbatim text. **摘要** marks a summary written later. **草稿** marks a draft. A request records what was asked for. The [test records](../evidence/) document what was verified.
 
 | Work | Original instructions |
 | --- | --- |
@@ -10,6 +10,7 @@ This index covers 19 files of recorded user instructions in Traditional Chinese.
 | Flow and timing | [10A](10A.md) · [28A](28A.md) · [28B, including the 10B integration request](28B.md) |
 | Visible water | [11](11.md) · [Public lake integration](lakes.md) |
 | Seedling experiment (isolated branch) | [15](15.md) |
+| Mountain and lake rendering experiment | [P0](P0.md) |
 | Saving pictures and inspecting the simulation | [12](12.md) · [18](18.md) |
 | Pauses and the idle demonstration | [Pause fix](29-wait.md) · [29B](29B.md) |
 | Public documentation | [13A](13A.md) · [13B](13B.md) |
