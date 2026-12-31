@@ -1,72 +1,62 @@
 # Write a Mountain · 落筆成山
 
-**Write 山. The word becomes the mountain.**
+**[Play in your browser](https://weiwei-alvin.github.io/write-a-mountain/)**
 
-山 (*shān*) means mountain. Write it on paper with your mouse or finger. Lift the pen, and the camera drops to the horizon. Your three strokes are three peaks.
+Write 山 (*shān*, mountain). Watch the strokes rise into peaks. Then write 水 (*shuǐ*, water) to make it rain.
 
-Then write 水, water. Rain falls from your strokes and collects in the valleys. Write 木, tree, and a forest grows along the lines you drew, wherever the ground is wet.
+<img src="evidence/13A/mountain.png" width="410" alt="A Chrome screenshot of three ink peaks with two blue lakes held behind the bottom stroke of 山">
 
-You don't need to know Chinese. Your handwriting shapes everything that appears.
+## Try it with a mouse
 
-> **Status: in development for 12 Days of Astra.** The list below shows what works today. Unchecked items are plans.
+1. Trace the middle upright of 山. On the left, draw down and then across the bottom in one stroke. Finish with the right upright. You can pause after either of the first two strokes. After the third, wait for the camera to move. **Raise** also works with a single stroke.
+2. Choose **Continue** and draw 水. Pause to start the rain. Drag to look around, or choose **See the simulation** to inspect the height and water depth at a point.
+3. Choose **Save** to download a PNG in desktop Chrome. Then choose **Rewrite** and try leaving out the bottom stroke. Where does the water go this time?
 
-<!-- When ticket 01 passes, add: **[Play in your browser](https://weiwei-alvin.github.io/write-a-mountain/)** -->
-<!-- When ticket 12 passes, add one saved picture here: handwriting above, landscape below. -->
+You can draw any shape. The game uses the positions and timing of your strokes without recognizing or grading the characters.
 
-## What works today
+## Why the bottom stroke matters
 
-- [ ] Write on paper with a mouse or finger
-- [ ] Strokes rise into terrain
-- [ ] 山 reads as three peaks from the horizon
-- [ ] 水 brings rain, and lakes form in the valleys
-- [ ] 木 grows trees on wet ground
-- [ ] Save your handwriting and its landscape as one picture
-- [ ] **See the simulation**: height and water depth
+On a 256 × 256 grid, upright segments form ridges and horizontal segments form low banks. Longer, slower strokes rise higher. The ground slopes toward you, so the bottom of 山 can hold water back. The strokes of 水 distribute a fixed amount of rain. At 60 simulation steps per second, water moves between neighboring cells according to differences in surface height. Some soaks into the ground and some drains off the edges. Different handwriting can leave a valley dry.
 
-## Try this
+**This simplified shallow-water model is a visual simulation. It is unsuitable for hydrological analysis.**
 
-*These steps describe the finished version. Check the list above first.*
+## Run locally
 
-1. Write 山 and wait for the camera to move.
-2. Write 水. Watch where the water stops.
-3. Start again. Leave out the bottom stroke of 山, then bring the rain back. That stroke was holding the lakes in place.
+From the repository root, start a static server with Python 3.
 
-## How it works
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
-**Strokes become land.** The design uses a 256 × 256 height grid. Vertical strokes rise into peaks. Horizontal strokes stay low, like foothills. Longer strokes grow taller, and slow writing adds a little more height.
+Open [the local page](http://127.0.0.1:8000/) in a browser with WebGL 2. The repository includes Three.js. No build or package install is needed.
 
-**The word holds water.** 山 is open at the top, so rain would run straight out on flat ground. The land tilts gently toward the viewer, and the bottom stroke acts as a dam.
+## Reproduce the core checks
 
-**Each word needs the one before it.** Mountains make valleys. Valleys hold water. Water lets trees grow.
+Run these from the repository root in a second terminal with Node.js 24.
 
-**The same strokes should give the same world.** Terrain, water and trees run in one simulation core, separate from the graphics, so they can be tested without a browser.
+```sh
+node tests/03.mjs /tmp/wam-03
+node tests/10A.mjs
+node tests/10B.mjs
+```
 
-There is no handwriting recognition. The game asks for one character at a time and uses whatever you write.
+- [Terrain](evidence/10A/03.json) — the standard and slanted examples each produced three distinct peaks.
+- [Fixed rainfall](evidence/10A/results.json) — the standard example held two lakes of 2,197 and 2,100 grid cells. Removing the bottom horizontal segment left both measured valleys dry after 3,600 steps.
+- [Stroke-driven rain](evidence/18/10B-replay.json) — after 3,600 steps, irregular updates and a step-by-step replay produced identical water depths and absorption in every cell.
 
-The water is a visual simulation. It is not a hydrology tool.
+The [browser checks](evidence/lakes/EVIDENCE.md) and [Chrome download results](evidence/12/results.json) cover the rendered view and saved pictures. The screenshot above comes from a local Chrome run with mouse input.
 
-## Run it locally
+## Who made it
 
-Instructions will be added with the first playable build.
+Alvin Dai, a Mandarin teacher in Taiwan, directs the project. He developed the initial [specification](SPEC.md) and [work tickets](tickets/) in conversation with Claude. ChatGPT helped revise the competition plan and prepare task instructions. Codex assisted with implementation, testing, documentation and deployment.
 
-## Tests
+The [prompt log](prompts/README.md) links to original user instructions in Traditional Chinese. It distinguishes those instructions from planning drafts and later summaries.
 
-The tests feed handwriting into the simulation core and check the world that comes out. They cover repeatable results, three separate peaks, two lakes, the water budget and trees that depend on water. Results will be listed here after they have been run.
+## What still needs verification
 
-## How it was made
+- Sustained 30 FPS during rain on Windows Chrome with Intel UHD Graphics 710. CPU timings alone cannot establish browser frame rate.
+- Finger input and saving to Photos in Safari on a physical iPhone.
+- Whether a first-time player starts drawing within ten seconds without guidance, and which controls they tap by accident.
+- A fresh private-window playthrough of this release on GitHub Pages. The release check verified the configured URL, but the test network blocked direct access.
 
-Alvin Dai, a Mandarin teacher in Taiwan, is directing the project. The plan is for GPT-6.3 Astra to write the game code. The specification and work tickets were developed in conversation with Claude.
-
-- [Specification](SPEC.md) (Traditional Chinese)
-<!-- Add links to the tickets and the prompt log once they are in the repo. Label summaries as summaries. -->
-
-All terrain, water, trees and sound are planned to be generated in code, with no external 3D models or recorded audio.
-
-## Known limits
-
-- Phones, frame rate and playtest results have not been verified yet.
-- Unusual handwriting may not form three clear peaks or hold a lake.
-
-## License
-
-MIT. See the `LICENSE` file.
+[MIT license](LICENSE) · [Three.js license](vendor/three-0.170.0/LICENSE)
