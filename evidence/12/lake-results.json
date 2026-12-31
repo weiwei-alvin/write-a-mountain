@@ -1,0 +1,82 @@
+{
+  "version": "159.0.8154.112",
+  "files": {
+    "after.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "1a4bf0f7cc4b282236e2f0cc343371ba5cd2ed087fe41896ea4e56b234589540"
+    },
+    "blank.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "5dc7b2bd8ad95ce4c2080f067c68f7dcb890adb1e1e5c4f44aa95d1f8b6656f4"
+    },
+    "fresh.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "b0b0b45c7cc371221650f171acba0410054c2c4f9e1a0363fb87e7a4f10b496b"
+    },
+    "mountain.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "b04aaea0007d8437a092ae887fec367107d267923be7aee247d02b220b332fc5"
+    },
+    "one.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "8a9b9733ee23f7ac5e12357b2505bf031673baa715aa618bc8c9a675a3e69b74"
+    },
+    "paper.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "24ff859b9c34de544eb26f280b13ee20d296803557d55ba0fd85b8a93187f55d"
+    },
+    "rain.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "377c9bb72443f6d1e13e0fb47dcfb64942b08bc39491b6d88acc8e7a497963cd"
+    },
+    "reset.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "5dc7b2bd8ad95ce4c2080f067c68f7dcb890adb1e1e5c4f44aa95d1f8b6656f4"
+    },
+    "simulation.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "dfdb4cf550e15c0c6d1df1633d002300d8383a9491042f4795058936ee1bf0a5"
+    },
+    "water-start.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "ce038abb2ff1dd3a441ad82c345da293d4949b66222864a19e6fbceafd902df6"
+    }
+  },
+  "freshBounds": [
+    412,
+    115,
+    455,
+    176
+  ],
+  "safariBranchInChrome": true
+}

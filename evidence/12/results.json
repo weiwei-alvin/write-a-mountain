@@ -1,0 +1,89 @@
+{
+  "version": "159.0.8154.112",
+  "files": {
+    "after.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "445fea00077b5c95c28b9b3912ac60203609d5f826852688dfb87fea64059f75"
+    },
+    "blank.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "5dc7b2bd8ad95ce4c2080f067c68f7dcb890adb1e1e5c4f44aa95d1f8b6656f4"
+    },
+    "fresh.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "0dd651c5e7b2440e291e47c6abb3b0291d7e53bbf6cf4e219b2cf489f0c7851d"
+    },
+    "mountain.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "50a38149464f55d123e053ba2e464c52f09b38ab04a2a3d63b31d62f3cf61263"
+    },
+    "one.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "c996bcb94e97bf2707bd706248256a06de1e6771ef5ae86494ee1638724b46a8"
+    },
+    "paper.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "56cea92c008d1bd59c4cb5dda31e5ee8986028e1a4c8a1c9a9c502caf97adb85"
+    },
+    "rain.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "fd809bd8a3fdf68e6fedc56b721e89226fe4b77369a891060d7f739cbc4d3b50"
+    },
+    "reset.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "5dc7b2bd8ad95ce4c2080f067c68f7dcb890adb1e1e5c4f44aa95d1f8b6656f4"
+    },
+    "simulation.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "445fea00077b5c95c28b9b3912ac60203609d5f826852688dfb87fea64059f75"
+    },
+    "transition.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "288c7a73b1fb5f1a483e0248b218882cb49ed65ef143ec2776ad1c77806284f0"
+    },
+    "water-start.png": {
+      "dimensions": [
+        1080,
+        1590
+      ],
+      "sha256": "531a90d216883f57268c60b80275013fe353c7f4e27c6e4375e58f29df2c9177"
+    }
+  },
+  "freshBounds": [
+    412,
+    115,
+    455,
+    176
+  ],
+  "safariBranchInChrome": true
+}
