@@ -24,15 +24,33 @@
   #model { pointer-events: none }
   .overlay #model { opacity: .35 }
   .overlay span { z-index: 1; color: #37372d36; pointer-events: none }
-  .overlay canvas:first-of-type { z-index: 2 }
+  .overlay > canvas:first-of-type { z-index: 2 }
   @media(max-width: 460px) {
     header { flex-wrap: wrap; gap: 6px }
     header:has(#continue:not([hidden])) h1 { font-size: 5vw }
     button { padding: 0 9px; font-size: 14px }
   }
   #model.orbit { pointer-events: auto; cursor: grab }
-  #orbitHint { position: absolute; top: 100%; width: 100%; text-align: center;
-    margin: 8px 0 0; font-size: .9rem; color: #555 }
+  #orbitHint { margin: 0; font-size: .85rem; color: #555 }
+  footer { position: absolute; top: 100%; width: 100%; display: flex;
+    align-items: center; justify-content: space-between; gap: 4px; padding-top: 4px }
+  #toggle { margin-left: auto; padding: 0 5px; font-size: .88rem; border: 0;
+    text-decoration: underline; text-underline-offset: 4px }
+  #simulation { position: absolute; inset: 0; z-index: 3; background: #faf8f1;
+    padding: 2%; font-size: clamp(11px, 2vw, 14px); font-variant-numeric: tabular-nums }
+  #simulation:not([hidden]) { display: grid; grid-template-rows: auto 1fr auto auto;
+    gap: 5px; text-align: center }
+  #simulation nav, #key { display: flex; align-items: center; justify-content: center; gap: 8px }
+  #simulation button { min-height: 36px; padding: 0 10px; border-radius: 3px }
+  #simulation [aria-pressed=true] { background: #293334; color: white }
+  #step { color: #515652; margin-left: 4px }
+  #plot { position: relative; min-height: 0; container-type: size; display: grid; place-items: center }
+  #mapBox { position: relative; width: min(100cqh, 100cqw); aspect-ratio: 1 }
+  #grid { display: block; image-rendering: pixelated }
+  #pin { position: absolute; width: 9px; height: 9px; transform: translate(-50%,-50%);
+    border: 2px solid white; box-shadow: 0 0 0 1px #222; border-radius: 50%; pointer-events: none }
+  #scale { width: 35%; height: 7px }
+  section:has(#simulation:not([hidden])) #orbitHint { display: none }
   #model:active { cursor: grabbing }
 
 </style>
@@ -42,7 +60,26 @@
     <span aria-hidden="true" lang="zh-Hant">山</span>
     <canvas width="1440" height="1440" aria-label="Draw with a mouse, pen or finger"></canvas>
     <canvas id="model" hidden width="720" height="720" aria-label="Drag to rotate terrain"></canvas>
-    <p id="orbitHint" hidden>Drag to rotate</p>
+    <div id="simulation" hidden>
+      <nav aria-label="Simulation layer">
+        <button id="height" aria-pressed="true">Height</button>
+        <button id="depth" aria-pressed="false">Water depth</button>
+        <small id="step"></small>
+      </nav>
+      <div id="plot">
+        <div id="mapBox" hidden>
+          <canvas id="grid" aria-label="Select a cell to read its value"></canvas>
+          <i id="pin"></i>
+        </div>
+        <p id="waiting"></p>
+      </div>
+      <div id="key"><b id="low"></b><i id="scale"></i><b id="high"></b></div>
+      <div id="reading"></div>
+    </div>
+    <footer>
+      <p id="orbitHint" hidden>Drag to rotate</p>
+      <button id="toggle" aria-controls="simulation" aria-expanded="false">See the simulation</button>
+    </footer>
   </section>
 </main>
 <script type="module" src="./ink.js"></script>

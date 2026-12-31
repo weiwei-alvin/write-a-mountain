@@ -1,7 +1,9 @@
+import { simulationView } from './simulation.js';
 import { sheet } from './paper.js';
 import { WritingWorld } from './world.mjs';
 
 const world = new WritingWorld();
+const maps = simulationView(world);
 
 const paper = document.querySelector('canvas');
 const ink = paper.getContext('2d');
@@ -104,6 +106,7 @@ let revision = 0;
 let writeUntil = Infinity;
 
 function hideTerrain() {
+  maps.invalidate();
   revision++;
   clearTimeout(idleTimer);
   clearTimeout(graceTimer);
@@ -144,7 +147,9 @@ async function reveal(automatic) {
     view ??= createView(model);
     model.hidden = false;
     let finished = false;
-    view.show(world.raise(), () => {
+    const heights = world.raise();
+    maps.raised();
+    view.show(heights, () => {
       finished = true;
       if (performance.now() >= writeUntil) enableOrbit();
     });
@@ -166,6 +171,7 @@ activate(raise, () => reveal(false));
 
 activate(next, () => {
   if (next.hidden || !world.continueWriting()) return;
+  maps.close();
   next.hidden = true;
   model.classList.remove('orbit');
   orbitHint.hidden = true;
@@ -186,7 +192,11 @@ function startRain() {
   section.classList.remove('overlay');
   guide.hidden = true;
   title.textContent = 'Raining…';
-  view.rainfall(world.rain, world.heights, () => {
+  view.rainfall(world.rain, world.heights, ms => {
+    world.advanceFlow(ms);
+    maps.refresh();
+    return world.flow?.depth;
+  }, () => {
     if (!world.canAdvance) return;
     title.textContent = 'shuǐ · water';
     model.classList.add('orbit');

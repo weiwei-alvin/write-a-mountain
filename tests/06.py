@@ -49,7 +49,7 @@ with sync_playwright() as pw:
         windows=[sum(i*1000<=t<(i+1)*1000 for t in times) for i in range(30)]
         return dict(times=times,windows=windows,passed=sum(v>=30 for v in windows))
     if '--fps' in sys.argv:
-        writing=bench('canvas:first-of-type','stroke')
+        writing=bench('section > canvas:first-of-type','stroke')
         p.reload()
     p.evaluate("""async paths=>{
       const {strokes}=await import('./ink.js');
