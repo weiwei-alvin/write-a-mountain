@@ -1,10 +1,11 @@
 """Local Chromium rendering check. Run from repo root with Python Playwright and Pillow."""
-import json, shutil, sys
+import json, shutil, sys, os
 from pathlib import Path
 from PIL import Image, ImageStat
 from playwright.sync_api import sync_playwright
 root=Path.cwd()
-out=root/'evidence/18'
+lakes = '--lakes' in sys.argv
+out=root/('evidence/lakes' if lakes else 'evidence/18')
 out.mkdir(exist_ok=True,parents=True)
 def serve(route):
     path=(root/(route.request.url.split('invalid/')[1] or 'index.html')).resolve()
@@ -12,7 +13,7 @@ def serve(route):
     route.fulfill(path=path,content_type='text/html' if path.suffix=='.html' else 'text/javascript')
 
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=shutil.which('chromium'),args=['--enable-unsafe-swiftshader'])
+    browser=pw.chromium.launch(executable_path=os.environ.get('CHROME') or shutil.which('chromium'),args=['--enable-unsafe-swiftshader'])
     p=browser.new_page(viewport={'width':1482,'height':687},device_scale_factor=1,reduced_motion='reduce')
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
@@ -91,6 +92,21 @@ with sync_playwright() as pw:
     p.evaluate('check(120)')
     p.evaluate('stepTo(720)')
     report=dict(browser=browser.version,defaultClosed=True,resumedInkClearsMap=True,checkedTicks=[120,720,780],before=p.evaluate('check(720)'),cells=[])
+    def water_pixels(path):
+        im=Image.open(path).convert('RGB')
+        return [sum(g-r>25 and b-r>25 for r,g,b in im.crop((x,0,x+im.width//2,im.height)).getdata())
+                for x in (0,im.width//2)]
+    if lakes:
+        assert p.locator('#simulation').is_hidden()
+        assert p.evaluate('live.rain.done')
+        p.locator('#model').screenshot(path=out/'landscape.png')
+        report['landscape']=water_pixels(out/'landscape.png')
+        assert min(report['landscape'])>300
+        with p.expect_download() as event:
+            click('save')
+        event.value.save_as(out/'saved.png')
+        report['saved']=water_pixels(out/'saved.png')
+        assert min(report['saved'])>300
     click('toggle')
     cells=[[0,0],[128,115],[93,155],[163,155],[95,199]]
     for layer in ['height','depth']:
@@ -123,7 +139,15 @@ with sync_playwright() as pw:
     report['continued']=p.evaluate('check(780)')
     p.set_viewport_size({'width':390,'height':844})
     p.screenshot(path=out/'mobile.png')
+    if lakes:
+        click('toggle')
+        p.screenshot(path=out/'phone.png')
     click('rewrite')
+    if lakes:
+        assert p.evaluate('!live.flow && !live.rain && !live.heights')
+        p.screenshot(path=out/'reset.png')
+        report['reset']=water_pixels(out/'reset.png')
+        assert sum(report['reset'])==0
     assert p.locator('#simulation').is_hidden()
     click('toggle')
     assert p.locator('#mapBox').is_hidden()

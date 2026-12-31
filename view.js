@@ -1,4 +1,5 @@
 import { inkMaterial } from './wash.js';
+import { createLake } from './lake.js';
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
 import { fallTicks } from './rain.mjs';
 import { size, width } from './terrain.mjs';
@@ -14,6 +15,8 @@ export function createView(canvas) {
   const mesh = new THREE.Mesh(geometry, inkMaterial(scene));
   scene.add(mesh);
 
+  const lake = createLake(geometry);
+  scene.add(lake.mesh);
   let yaw, tilt, drag, frame;
   function draw() {
     // The first view matches the paper exactly. Fit the corners during orbit.
@@ -57,6 +60,7 @@ export function createView(canvas) {
 
   function stop() {
     clearRain();
+    lake.mesh.visible = false;
     cancelAnimationFrame(frame);
     drag = null;
   }
@@ -128,15 +132,20 @@ export function createView(canvas) {
     scene.add(streaks);
     const start = performance.now();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function updateWater(elapsed) {
+      lake.update(advanceFlow(elapsed), reduced ? 0 : elapsed/1000);
+    }
     function afterRain() {
-      advanceFlow(performance.now()-start);
+      updateWater(performance.now()-start);
+      draw();
       frame = requestAnimationFrame(afterRain);
     }
     function renderRain() {
       const elapsed = performance.now()-start;
       const t = reduced ? 1 : Math.min(1,elapsed/600);
-      tilt = Math.PI/4 * t*t*(3-2*t);
-      advanceFlow(elapsed);
+      // End at 20 degrees above the horizon to see over the lower stroke.
+      tilt = THREE.MathUtils.degToRad(70) * t*t*(3-2*t);
+      updateWater(elapsed);
       if (rain.done) {
         frame = requestAnimationFrame(afterRain);
         clearRain();
