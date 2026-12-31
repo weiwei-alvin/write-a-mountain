@@ -17,7 +17,7 @@ export function createForest(scene) {
     }
     group.clear();
   }
-  function batch(data,leaf) {
+  function batch(data,leaf,fast=false) {
     const buffer=new THREE.InterleavedBuffer(new Float32Array(data),11);
     const geo=new THREE.BufferGeometry();
     for (const [key,count,start] of [['position',3,0],['root',3,3],['tint',3,6],['birth',1,9],['radius',1,10]]) {
@@ -55,13 +55,16 @@ export function createForest(scene) {
           #include <colorspace_fragment>
         }`
     });
-    const part=leaf?new THREE.Points(geo,mat):new THREE.Mesh(geo,mat);
+    const part=leaf ? new THREE.Points(geo,mat)
+      : fast ? new THREE.LineSegments(geo,mat) : new THREE.Mesh(geo,mat);
+    part.userData.fast=fast;
+    part.visible=!fast;
     part.frustumCulled=false;
     group.add(part);
   }
   function plant(world,now) {
     clear();
-    const wood=[],leaves=[];
+    const wood=[],leaves=[],lines=[],dots=[];
     const {absorbed,depth}=world.flow;
     for (const i of world.seedlings) {
       const x=i%size,z=Math.floor(i/size);
@@ -82,6 +85,8 @@ export function createForest(scene) {
       const tone=(.7+.55*rnd())*(1-.58*wet);
       const trunk=t=>[base[0]+h*t*(lean+.049*Math.sin(7*t)),base[1]+h*t,base[2]+h*t*bend];
       function branch(a,b,r) {
+        // Dragging uses the centreline of the same branch.
+        for (const p of [a,b]) lines.push(...p,...base,.026,.029,.019,birth,0);
         // Two crossed tapered ribbons keep twigs visible from either side.
         for(const axis of [0,2]) {
           for(const k of [0,1,2,2,1,3]) {
@@ -114,7 +119,24 @@ export function createForest(scene) {
         }
       }
     }
-    if(wood.length) {batch(wood,false);batch(leaves,true);}
+    if(wood.length) {
+      batch(wood,false);
+      batch(leaves,true);
+      // Use a third of the ink dots at a wider radius. Each cluster has at least eight.
+      for(let i=0;i<leaves.length;i+=33) {
+        for(let k=0;k<10;k++) dots.push(leaves[i+k]);
+        dots.push(leaves[i+10]*1.52);
+      }
+      batch(lines,false,true);
+      batch(dots,true,true);
+    }
   }
-  return {plant,reset(){clear();born.clear();},update(now,scale){time.value=now;pixels.value=scale;}};
+  return {
+    plant,
+    moving(active) {
+      for(const part of group.children) part.visible=part.userData.fast===active;
+    },
+    reset(){clear();born.clear();},
+    update(now,scale){time.value=now;pixels.value=scale;}
+  };
 }

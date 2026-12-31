@@ -1,7 +1,8 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os
-out=Path('evidence/P1')
+out=Path(os.environ.get('OUT_P1','evidence/P1'))
+out.mkdir(exist_ok=True,parents=True)
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--enable-unsafe-swiftshader'])
  p=b.new_page(viewport={'width':1280,'height':790},reduced_motion='reduce')
@@ -43,8 +44,10 @@ with sync_playwright() as pw:
  p.mouse.down()
  p.mouse.move(box['x']+235,box['y']+225)
  p.wait_for_function("document.querySelector('#model').width===480")
+ p.locator('section').screenshot(path=out/'dragging.png')
  p.mouse.up()
  p.wait_for_function("document.querySelector('#model').width===960")
+ p.locator('section').screenshot(path=out/'restored.png')
  p.get_by_text('Write more',exact=True).click()
  paper.wait_for()
  stroke((.31,.4),(.42,.55))

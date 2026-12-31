@@ -231,7 +231,7 @@ activate(next, () => {
     title.innerHTML = `Write <b lang="zh-Hant">${guide.textContent}</b>.`;
     writeUntil = Infinity;
     paper.hidden = false;
-  });
+  }, wood ? world : null);
 });
 
 function startRain() {

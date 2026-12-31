@@ -1,3 +1,4 @@
+import {createOrbit} from './orbit.js';
 import {createForest} from './forest.js';
 import { inkMaterial } from './wash.js';
 import { createLake } from './lake.js';
@@ -6,7 +7,7 @@ import { fallTicks } from './rain.mjs';
 import { size, width } from './terrain.mjs';
 
 export function createView(canvas) {
-  const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
   renderer.setSize(960, 960, false);
   renderer.setClearColor(0xfffef9);
   const camera = new THREE.OrthographicCamera(-1,1,1,-1,.1,12);
@@ -19,12 +20,20 @@ export function createView(canvas) {
   const lake = createLake(geometry, mesh.material.uniforms.noise.value);
   scene.add(lake.mesh);
   const forest=createForest(scene);
+  const orbit=createOrbit(scene);
+  const paper=scene.background;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let yaw, tilt, drag, frame;
   let forestMode=false, growingUntil=0, pendingDrag=0;
-  // Keep terrain, water and tree buffers intact. Only shrink the moving frame.
+  // The detailed meshes stay intact for the final frame and saved pictures.
   function moving(active) {
     if (!forestMode) return;
+    const preview=orbit.display(active);
+    mesh.visible=lake.mesh.visible=!preview;
+    // The section already displays the same sheet as the WebGL background.
+    scene.background=preview ? null : paper;
+    renderer.setClearAlpha(preview ? 0 : 1);
+    forest.moving(preview);
     const side=active ? 480 : 960;
     if (canvas.width!==side) renderer.setSize(side,side,false);
   }
@@ -150,7 +159,8 @@ export function createView(canvas) {
     }
     descend();
   }
-  function overhead(onComplete) {
+  function overhead(onComplete, woodWorld) {
+    moving(false);
     const keepLake = lake.mesh.visible;
     stop();
     lake.mesh.visible = keepLake;
@@ -166,7 +176,11 @@ export function createView(canvas) {
       tilt = initialTilt * remaining;
       draw();
       if (t < 1) frame = requestAnimationFrame(ascend);
-      else {onComplete();finishGrowth();}
+      else {
+        if (woodWorld) orbit.prepare(renderer,woodWorld.heights,woodWorld.flow.depth);
+        onComplete();
+        finishGrowth();
+      }
     }
     ascend();
   }
@@ -176,6 +190,7 @@ export function createView(canvas) {
     forestMode=false;
     growingUntil=0;
     forest.reset();
+    orbit.reset();
     stop();
     yaw = tilt = 0;
     mesh.scale.y = 1;
