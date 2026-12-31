@@ -1,3 +1,4 @@
+import {sow} from './seedlings.mjs';
 import { Flow, flowHz } from './flow.mjs';
 import { Rain, rainCells, hz } from './rain.mjs';
 import { terrain } from './terrain.mjs';
@@ -6,6 +7,19 @@ import { terrain } from './terrain.mjs';
 export class WritingWorld {
   mountain = [];
   water = [];
+  wood = [];
+  seedlings = [];
+
+  beginWood() {
+    if (!this.canAdvance || this.current !== this.water || !this.flow) return false;
+    this.current = this.wood;
+    return true;
+  }
+
+  plant() {
+    if (this.current === this.wood) this.seedlings = sow(this.wood, this.flow);
+    return this.seedlings;
+  }
   current = this.mountain;
   heights = null;
   flow = null;
@@ -43,7 +57,7 @@ export class WritingWorld {
 
   // Replay every due tick in order, including dry steps after rain stops.
   advanceFlow(elapsedMs) {
-    if (!this.rain) return;
+    if (!this.rain || this.current === this.wood) return;
     if (hz !== flowHz) throw new Error('Rain and flow tick rates must match');
     if (!Number.isFinite(elapsedMs) || elapsedMs < 0) throw new RangeError('Invalid time');
     const target = Math.floor(elapsedMs * flowHz / 1000);
@@ -66,13 +80,14 @@ export class WritingWorld {
   }
 
   get canAdvance() {
-    return this.rain?.done === true;
+    return this.current === this.water && this.rain?.done === true;
   }
 
   reset() {
     this.#increment = null;
     this.flow = null;
     this.rain = null;
+    this.wood.length = this.seedlings.length = 0;
     this.mountain.length = this.water.length = 0;
     this.current = this.mountain;
     this.heights = null;

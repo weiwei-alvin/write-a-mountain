@@ -94,7 +94,9 @@ export function createView(canvas) {
     descend();
   }
   function overhead(onComplete) {
+    const keepLake = lake.mesh.visible;
     stop();
+    lake.mesh.visible = keepLake;
     const start = performance.now();
     const initialTilt = tilt;
     const initialYaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));

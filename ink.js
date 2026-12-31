@@ -1,3 +1,4 @@
+import {drawSprouts} from './sprouts.js';
 import { offerDemo } from './demo.js';
 import { installSave } from './picture.js';
 import { simulationView } from './simulation.js';
@@ -42,7 +43,7 @@ function sample(event) {
 
 paper.onpointerdown = event => {
   if (pointer !== null || event.button !== 0) return;
-  if (world.rain || event.timeStamp > writeUntil) return;
+  if ((world.rain && world.current !== world.wood) || event.timeStamp > writeUntil) return;
   clearTimeout(idleTimer);
   // The paper remains the pointer target below the preview. Restore it
   // synchronously and use this same down event as the first sample.
@@ -64,6 +65,25 @@ paper.onpointerup = event => {
   if (pointer !== event.pointerId) return;
   sample(event);
   pointer = null;
+  if (world.current === world.wood) {
+    guide.hidden = true;
+    const plants = world.plant();
+    if (plants.length) {
+      // Repaint the original ink faintly under the sprouts. Dry strokes stay visible.
+      ink.clearRect(0,0,paper.width,paper.height);
+      ink.save();
+      ink.globalAlpha = .32;
+      for (const stroke of world.wood) {
+        ink.beginPath();
+        ink.moveTo(stroke[0].x*paper.width,stroke[0].y*paper.height);
+        for (const p of stroke) ink.lineTo(p.x*paper.width,p.y*paper.height);
+        ink.stroke();
+      }
+      ink.restore();
+      drawSprouts(ink, plants);
+    }
+    return;
+  }
   idleTimer = setTimeout(onWritingPause, 1500);
 };
 
@@ -187,7 +207,9 @@ async function reveal(automatic) {
 activate(raise, () => reveal(false));
 
 activate(next, () => {
-  if (next.hidden || !world.continueWriting()) return;
+  if (next.hidden) return;
+  const wood = world.current === world.water;
+  if (!(wood ? world.beginWood() : world.continueWriting())) return;
   maps.close();
   next.hidden = true;
   model.classList.remove('orbit');
@@ -196,8 +218,8 @@ activate(next, () => {
   view.overhead(() => {
     ink.clearRect(0, 0, paper.width, paper.height);
     section.classList.add('overlay');
-    guide.textContent = '水';
-    title.innerHTML = 'Write <b lang="zh-Hant">水</b>.';
+    guide.textContent = wood ? '木' : '水';
+    title.innerHTML = `Write <b lang="zh-Hant">${guide.textContent}</b>.`;
     writeUntil = Infinity;
     paper.hidden = false;
   });
@@ -216,6 +238,7 @@ function startRain() {
   }, () => {
     if (!world.canAdvance) return;
     title.textContent = 'shuǐ · water';
+    next.hidden = false;
     model.classList.add('orbit');
     orbitHint.hidden = false;
   });

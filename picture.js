@@ -1,12 +1,13 @@
+import {drawSprouts} from './sprouts.js';
 import { sheet } from './paper.js';
 import { terrain } from './terrain.mjs';
 
 const address = 'https://weiwei-alvin.github.io/write-a-mountain/';
 
-function drawInk(ctx, strokes, center) {
+function drawInk(ctx, strokes, center, side=356) {
   ctx.save();
-  ctx.translate(center-178, 30);
-  ctx.scale(356,356);
+  ctx.translate(center-side/2, 208-side/2);
+  ctx.scale(side,side);
   ctx.lineCap = ctx.lineJoin = 'round';
   ctx.lineWidth = 24/1440;
   ctx.strokeStyle = ctx.fillStyle = '#202020';
@@ -49,7 +50,7 @@ export function installSave(world, currentView) {
     try {
       status.textContent = 'Preparing your picture…';
       dialog.showModal();
-      const {mountain,water} = structuredClone({mountain:world.mountain,water:world.water});
+      const {mountain,water,wood,seedlings} = structuredClone({mountain:world.mountain,water:world.water,wood:world.wood,seedlings:world.seedlings});
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
       canvas.height = 1590;
@@ -69,10 +70,15 @@ export function installSave(world, currentView) {
         const frame = document.createElement('canvas');
         frame.width = frame.height = live ? document.querySelector('#model').width : 960;
         (live ?? preview).capture(frame.getContext('2d'),live ? null : terrain(mountain));
+        if (seedlings.length) drawSprouts(frame.getContext("2d"),seedlings);
         ctx.drawImage(frame,0,390,1080,1080);
       }
-      drawInk(ctx,mountain,water.length ? 332 : 540);
-      if (water.length) drawInk(ctx,water,748);
+      if (wood.length) {
+        [mountain,water,wood].forEach((lines,i)=>drawInk(ctx,lines,200+i*340,310));
+      } else {
+        drawInk(ctx,mountain,water.length ? 332 : 540);
+        if (water.length) drawInk(ctx,water,748);
+      }
       ctx.fillStyle = '#766c5545';
       ctx.fillRect(64,1470,952,2);
       ctx.fillStyle = '#202b2b';
