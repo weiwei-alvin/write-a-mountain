@@ -1,3 +1,4 @@
+import { inkMaterial } from './wash.js';
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
 import { hz, fallTicks } from './rain.mjs';
 import { size, width } from './terrain.mjs';
@@ -10,10 +11,8 @@ export function createView(canvas) {
   const scene = new THREE.Scene();
   const geometry = new THREE.PlaneGeometry(width, width, size-1, size-1);
   geometry.rotateX(-Math.PI/2);
-  const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({color:0xaaaaaa, roughness:1}));
-  const sun = new THREE.DirectionalLight(0xffffff, 3);
-  sun.position.set(-3, 4, 2);
-  scene.add(mesh, sun, new THREE.AmbientLight(0xffffff, .65));
+  const mesh = new THREE.Mesh(geometry, inkMaterial(scene));
+  scene.add(mesh);
 
   let yaw, tilt, drag, frame;
   function draw() {
