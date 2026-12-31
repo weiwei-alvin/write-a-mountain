@@ -30,6 +30,10 @@ with sync_playwright() as pw:
         with page.expect_download(timeout=16000) as event:
             page.locator('#save').click()
         event.value.save_as(out/(name+'.png'))
+        assert page.locator('#picture img').is_visible()
+        assert page.locator('#picture a').is_visible()
+        if name=='after': page.screenshot(path=out/'desktop.jpg')
+        page.locator('#picture button').click()
         print(name,flush=True)
     if os.environ.get('TRANSITION'):
         page.emulate_media(reduced_motion='no-preference')
@@ -40,6 +44,7 @@ with sync_playwright() as pw:
             page.evaluate('''()=>{if(!document.querySelector('#continue').hidden)throw Error('transition ended');
               document.querySelector('#save').click()}''')
         transition.value.save_as(out/'transition.png')
+        page.locator('#picture button').click()
         page.locator('#continue').wait_for()
         page.locator('#rewrite').click()
         page.emulate_media(reduced_motion='reduce')
@@ -101,15 +106,26 @@ with sync_playwright() as pw:
         assert dimensions==[1080,1590]
         report['files'][file.name]=dict(dimensions=dimensions,sha256=hashlib.sha256(file.read_bytes()).hexdigest())
         if file.stem=='after': tab.screenshot(path=out/'opened.jpg')
-    page.add_init_script("Object.defineProperty(navigator,'userAgent',{value:'Version/18.0 Mobile/15E148 Safari/604.1'})")
-    page.set_viewport_size({'width':390,'height':844})
-    page.reload()
+    page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,
+                          user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1')
+    page.route('https://local.invalid/**',serve)
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto('https://local.invalid/')
+    paper=page.locator('section > canvas').first
     stroke((.55,.24),(.5,.7))
-    page.locator('#save').click()
+    page.locator('#save').tap()
     page.locator('#picture img').wait_for()
+    assert 'Touch and hold' in page.locator('#picture p').inner_text()
     assert page.locator('#picture img').evaluate('async img=>{await img.decode();return img.naturalWidth}')==1080
     page.screenshot(path=out/'fallback.jpg')
+    with page.expect_download() as manual:
+        page.locator('#picture a').tap()
+    manual.value.save_as(out/'manual.png')
+    with Image.open(out/'manual.png') as png:
+        assert png.size==(1080,1590)
+        png.verify()
     page.locator('#picture button').click()
+    page.wait_for_function("!document.querySelector('#picture img').hasAttribute('src')")
     assert not errors,errors
     report['safariBranchInChrome']=True
     (out/'results.json').write_text(json.dumps(report,indent=2))

@@ -29,22 +29,33 @@ export function installSave(world, currentView) {
   const dialog = document.querySelector('#picture');
   const image = dialog.querySelector('img');
   const link = dialog.querySelector('a');
+  const status = dialog.querySelector('p');
   let revision = 0, preview;
   function clear() {
     revision++;
     dialog.close();
+    image.hidden = link.hidden = true;
     image.removeAttribute('src');
     link.removeAttribute('href');
     save.disabled = false;
   }
+  dialog.onclose = () => {
+    if (!dialog.open) clear();
+  };
   save.onclick = async () => {
+    clear();
     const id = ++revision;
     save.disabled = true;
     try {
+      status.textContent = 'Preparing your picture…';
+      dialog.showModal();
       const {mountain,water} = structuredClone({mountain:world.mountain,water:world.water});
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
       canvas.height = 1590;
+      // Let the dialog paint before rendering the captured strokes.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      if (id !== revision || !dialog.open) return;
       const ctx = canvas.getContext('2d');
       for (const y of [-690,390,1470]) ctx.drawImage(sheet,0,y,1080,1080);
       const live = currentView();
@@ -72,20 +83,27 @@ export function installSave(world, currentView) {
       ctx.fillText(address,1016,1538,560);
       const url = canvas.toDataURL('image/png');
       if (id !== revision) return;
+      if (!dialog.open || !url.startsWith('data:image/png')) throw Error('PNG export failed');
+      image.src = url;
+      await image.decode();
+      if (id !== revision || !dialog.open) return;
+      image.hidden = false;
       link.href = url;
-      // Safari may ignore download without reporting an error. Keep a real image available.
-      const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
-        /Version\/.*Safari/.test(navigator.userAgent);
-      if (apple || !('download' in link)) {
-        image.src = url;
-        dialog.showModal();
+      link.hidden = !('download' in link);
+      // A browser may silently block automatic downloads. Always leave the original PNG accessible.
+      const touch = matchMedia('(pointer: coarse)').matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (touch) {
+        status.textContent = 'Touch and hold the picture to save it to Photos, or download it to Files.';
+      } else if (link.hidden || /Version\/.*Safari/.test(navigator.userAgent)) {
+        status.textContent = 'Right-click the picture and choose Save Image As.';
       } else {
+        status.textContent = 'Check your browser’s downloads for write-a-mountain.png. If it’s missing, download it below.';
         link.click();
       }
     } catch (error) {
       console.error(error);
-      if (id === revision) alert('Could not save the picture. Please try again.');
+      if (id === revision) status.textContent = 'Could not prepare the picture. Close and try Save again.';
     } finally {
       if (id === revision) save.disabled = false;
     }

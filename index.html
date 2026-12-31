@@ -56,11 +56,17 @@
   #scale { width: 35%; height: 7px }
   section:has(#simulation:not([hidden])) #orbitHint { display: none }
   #save { font-size: .88rem; padding: 0 12px; margin-right: 6px }
-  #picture { width: min(82vw, 52vh); border: 0; padding: 12px; background: #faf8f1; text-align: center }
+  #picture { width: min(84vw, 50dvh, 430px); border-radius: 8px; border: 0; padding: 12px; background: #faf8f1; text-align: center }
   #picture::backdrop { background: #181b1dc4 }
-  #picture img { display: block; width: 100%; -webkit-touch-callout: default }
+  #picture img:not([hidden]) { display: block; width: 100%; max-height: 64dvh; object-fit: contain; -webkit-touch-callout: default }
   #picture p { margin: 10px 0; font-size: .9rem }
-  #picture a { color: inherit; margin-right: 18px }
+  #picture form { display: flex; justify-content: center; gap: 12px }
+  #picture a:not([hidden]) { display: grid; align-items: center; padding: 0 16px;
+    background: #293334; color: white; border-radius: 5px; text-decoration: none }
+  @media (max-height: 540px) {
+    #picture { width: min(84vw, 430px) }
+    #picture img:not([hidden]) { max-height: 48dvh }
+  }
   @media(max-width: 370px) {
     footer { flex-wrap: wrap }
     #orbitHint, #finishHint { order: 3; width: 100%; text-align: center }
@@ -99,9 +105,9 @@
   </section>
 </main>
 <dialog id="picture" aria-label="Save picture">
-  <img alt="Your handwriting and landscape">
-  <p>Touch and hold the image to save it.</p>
-  <form method="dialog"><a download="write-a-mountain.png">Download</a><button>Close</button></form>
+  <img hidden alt="Your handwriting and landscape">
+  <p role="status"></p>
+  <form method="dialog"><a hidden download="write-a-mountain.png">Download PNG</a><button>Close</button></form>
 </dialog>
 <script type="module" src="./ink.js"></script>
 </html>

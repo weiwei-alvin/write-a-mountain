@@ -41,8 +41,10 @@ with sync_playwright() as pw:
     def wait(sec):
         p.evaluate('s=>new Promise(r=>setTimeout(r,Math.max(0,ready+s*1000-performance.now())))',sec)
     def save():
+        p.locator('#save').click()
         with p.expect_download() as dl:
-            p.locator('#save').click()
+            p.locator('#picture a').click()
+        p.locator('#picture button').click()
         return dl.value.path().read_bytes()
     cdp=p.context.new_cdp_session(p)
     def down():

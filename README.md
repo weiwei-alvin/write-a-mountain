@@ -12,6 +12,8 @@ Write 山 (*shān*, mountain). Watch the strokes rise into peaks. Then write 水
 2. Choose **Continue**, draw 水 and pause. Watch where the rain collects. Choose **See the simulation** to view water depth.
 3. Choose **Rewrite** and draw 山 again without the bottom line. After the rain, compare the two valleys with the picture above.
 
+**Save** opens a picture preview. In desktop Chrome, check your downloads for `write-a-mountain.png`. If it is missing, choose **Download PNG** in the preview. **Close** returns to the scene.
+
 You can draw any shape. The game uses the positions and timing of your strokes without recognizing or grading the characters.
 
 ## Why the bottom stroke matters
