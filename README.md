@@ -4,13 +4,13 @@
 
 Write 山 (*shān*, mountain). Watch the strokes rise into peaks. Then write 水 (*shuǐ*, water) to make it rain.
 
-<img src="evidence/13A/mountain.png" width="410" alt="A Chrome screenshot of three ink peaks with two blue lakes held behind the bottom stroke of 山">
+<img src="evidence/13B/replay.png" width="410" alt="A Chrome screenshot of three ink peaks with two blue lakes held behind the bottom stroke of 山">
 
 ## Try it with a mouse
 
-1. Trace the middle upright of 山. On the left, draw down and then across the bottom in one stroke. Finish with the right upright. You can pause after either of the first two strokes. After the third, wait for the camera to move. **Raise** also works with a single stroke.
-2. Choose **Continue** and draw 水. Pause to start the rain. Drag to look around, or choose **See the simulation** to inspect the height and water depth at a point.
-3. Choose **Save** to download a PNG in desktop Chrome. Then choose **Rewrite** and try leaving out the bottom stroke. Where does the water go this time?
+1. Draw the middle upright of 山. Start a second stroke on the left, go down and turn across the bottom. Add the right upright and wait for the camera to lower.
+2. Choose **Continue**, draw 水 and pause. Watch where the rain collects. Choose **See the simulation** to view water depth.
+3. Choose **Rewrite** and draw 山 again without the bottom line. After the rain, compare the two valleys with the picture above.
 
 You can draw any shape. The game uses the positions and timing of your strokes without recognizing or grading the characters.
 
@@ -36,15 +36,19 @@ Run these from the repository root in a second terminal with Node.js 24.
 
 ```sh
 node tests/03.mjs /tmp/wam-03
+node tests/08.mjs
+node tests/09.mjs /tmp/wam-09
 node tests/10A.mjs
 node tests/10B.mjs
 ```
 
 - [Terrain](evidence/10A/03.json) — the standard and slanted examples each produced three distinct peaks.
+- [Writing 水](evidence/13B/08.jsonl) — all 65,536 terrain heights stayed unchanged in each of three examples.
+- [Rain placement](evidence/13B/09.json) — all 1,451 source cells across five inputs fell within one cell of the strokes. Short and long inputs delivered the same total rain to within a relative difference of 1.63 × 10⁻¹⁴.
 - [Fixed rainfall](evidence/10A/results.json) — the standard example held two lakes of 2,197 and 2,100 grid cells. Removing the bottom horizontal segment left both measured valleys dry after 3,600 steps.
 - [Stroke-driven rain](evidence/18/10B-replay.json) — after 3,600 steps, irregular updates and a step-by-step replay produced identical water depths and absorption in every cell.
 
-The [browser checks](evidence/lakes/EVIDENCE.md) and [Chrome download results](evidence/12/results.json) cover the rendered view and saved pictures. The screenshot above comes from a local Chrome run with mouse input.
+The [browser checks](evidence/lakes/EVIDENCE.md) and [Chrome download results](evidence/12/results.json) cover the rendered view and saved pictures. The [release checks](evidence/13B/EVIDENCE.md) describe the local Chrome session that produced the screenshot above.
 
 ## Who made it
 
