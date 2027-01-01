@@ -16,7 +16,7 @@ fixtures={'standard':std,'skewed':f['skew'],'left':left,'free':free}
 def route(r):
  path=(root/(urlsplit(r.request.url).path.lstrip('/') or 'index.html')).resolve();assert path.is_relative_to(root)
  if path.name=='ink.js':
-  s=path.read_text().replace('const world = new WritingWorld();','const world = new WritingWorld();window.a03World=world;').replace('writeUntil=performance.now()+1000;','writeUntil=performance.now()+1000;window.a03GraceDeadline=writeUntil;')
+  s=path.read_text().replace('const world = new WritingWorld();','const world = new WritingWorld();window.a03World=world;window.pauseFixture=()=>clearTimeout(idleTimer);').replace('writeUntil=performance.now()+1000;','writeUntil=performance.now()+1000;window.a03GraceDeadline=writeUntil;')
   return r.fulfill(body=s,content_type='text/javascript')
  if path.name=='view.js':
   s=path.read_text()
@@ -47,6 +47,7 @@ def fixed(page,paths):
      const e=new PointerEvent(type,{pointerId:1,pointerType:'mouse',button:0,buttons:type==='pointerup'?0:1,clientX:box.left+x*box.width,clientY:box.top+y*box.height});
      Object.defineProperty(e,'timeStamp',{value:100+t});paper.dispatchEvent(e);
    }
+   window.pauseFixture(); // Manual fixture screenshots may take longer than the idle timeout.
  }''',paths)
 def collect(page):page.evaluate('window.a03Collect=true;window.a03Frames=[]')
 def world(page):

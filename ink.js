@@ -441,7 +441,6 @@ async function openWorld(){
   motion.addEventListener('change',()=>{if(motion.matches){finishTransition?.();view.finishReveal();}});
 }
 if(genesis){
-  root.style.setProperty('--ground',section.style.backgroundImage);
   openWorld();
 }
 else offerDemo(section);

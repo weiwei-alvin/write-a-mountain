@@ -34,11 +34,11 @@ section span { display:none }
   footer { left:-4vw; right:-4vw }
 }
 /* Continue the very same sheet outside the square render target. */
-body::before {
+section::before {
   content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
-  background:var(--ground) center / var(--side) var(--side);
+  background-image:inherit; background-position:center; background-size:var(--side) var(--side);
 }
-:is([data-phase=WORLD_IDLE],[data-phase=LIFTING],[data-phase=WRITING]) body::before { opacity:0 }
-[data-phase=LOWERING] body::before { opacity:calc(1 - var(--lift,1)) }
+:is([data-phase=WORLD_IDLE],[data-phase=LIFTING],[data-phase=WRITING]) section::before { opacity:0 }
+[data-phase=LOWERING] section::before { opacity:calc(1 - var(--lift,1)) }
 #simulation button { min-height:44px }
 section { z-index:1 }
