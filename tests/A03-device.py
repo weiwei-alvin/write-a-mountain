@@ -15,13 +15,18 @@ def route(r):
   s=f.read_text().replace('renderer.render(scene,camera);','renderer.render(scene,camera);window.a03Draws=(window.a03Draws||0)+1;')
   return r.fulfill(body=s,content_type='text/javascript')
  return r.fulfill(path=f) if f.is_file() else r.fulfill(status=404,body='missing')
+entry='?genesis' if os.getenv('GENESIS') else ''
+def pick_up(page):
+ if entry:
+  page.locator('#pick').click()
+  page.wait_for_selector('[data-phase=WRITING]')
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--enable-unsafe-swiftshader'])
  report={'errors':[],'browser':b.version}
  for mode in ['no-preference','reduce']:
   c=b.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,reduced_motion=mode)
   page=c.new_page();page.on('pageerror',lambda e:report['errors'].append(str(e)))
-  page.route('https://a03.invalid/**',route);page.goto('https://a03.invalid/');cdp=c.new_cdp_session(page)
+  page.route('https://a03.invalid/**',route);page.goto('https://a03.invalid/'+entry);pick_up(page);cdp=c.new_cdp_session(page)
   paper=page.locator('section > canvas').first;box=paper.bounding_box()
   def touch(i,x,y):
    cdp.send('Input.dispatchTouchEvent',{'type':i,'touchPoints':[] if i in ['touchEnd','touchCancel'] else [{'x':box['x']+box['width']*x,'y':box['y']+box['height']*y,'force':.6}]})
@@ -65,7 +70,7 @@ with sync_playwright() as pw:
  # Freeze/active while the animation is preparing: only the completed view
  # may be exposed, and a Rewrite must cancel pending completion.
  c=b.new_context(viewport={'width':1280,'height':790},reduced_motion='no-preference')
- page=c.new_page();page.on('pageerror',lambda e:report['errors'].append(str(e)));page.route('https://a03.invalid/**',route);page.goto('https://a03.invalid/')
+ page=c.new_page();page.on('pageerror',lambda e:report['errors'].append(str(e)));page.route('https://a03.invalid/**',route);page.goto('https://a03.invalid/'+entry);pick_up(page)
  paper=page.locator('section > canvas').first;box=paper.bounding_box()
  page.mouse.move(box['x']+box['width']*.35,box['y']+box['height']*.2);page.mouse.down();page.mouse.move(box['x']+box['width']*.4,box['y']+box['height']*.75);page.mouse.up()
  page.locator('#raise').click();cdp=c.new_cdp_session(page)

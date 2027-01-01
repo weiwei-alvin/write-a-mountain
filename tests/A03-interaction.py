@@ -35,7 +35,7 @@ def route(r):
  return r.fulfill(path=path) if path.is_file() else r.fulfill(status=404,body='not found')
 def save(data,name): (out/name).write_bytes(base64.b64decode(data.split(',')[1]))
 def setup(page):
- page.route('https://a03.invalid/**',route);page.goto('https://a03.invalid/')
+ page.route('https://a03.invalid/**',route);page.goto('https://a03.invalid/'+entry);pick_up(page)
  page.evaluate('window.a03Collect=false;window.a03Frames=[]')
  page.locator('#skip').wait_for(state='attached',timeout=5000)
 def fixed(page,paths):
@@ -68,6 +68,11 @@ def normal(page,paths,label,skip=False):
  save(page.evaluate('a03First'),label+'-first.png')
  page.locator('section').screenshot(path=out/f'{label}-final.png')
  return result
+entry='?genesis' if os.getenv('GENESIS') else ''
+def pick_up(page):
+ if entry:
+  page.locator('#pick').click()
+  page.wait_for_selector('[data-phase=WRITING]')
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--enable-unsafe-swiftshader'])
  report={'cases':{},'errors':[],'browser':b.version}

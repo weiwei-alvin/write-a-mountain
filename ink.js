@@ -31,11 +31,14 @@ function sample(event) {
 
 paper.onpointerdown = event => {
   if (pointer !== null || event.button !== 0) return;
+  if(genesis && phaseName()==='WORLD_IDLE')return;
+  if(phaseName()==='LIFTING')finishTransition?.();
   if ((world.rain && world.current !== world.wood) || event.timeStamp > writeUntil) return;
   clearTimeout(idleTimer);
   // The paper remains the pointer target below the preview. Restore it
   // synchronously and use this same down event as the first sample.
   if (world.current === world.mountain) hideTerrain();
+  if(genesis)root.dataset.ink='';
   pointer = event.pointerId;
   paper.setPointerCapture(pointer);
   world.current.push([]);
@@ -80,6 +83,8 @@ paper.onpointercancel = paper.onlostpointercapture = event => {
 
 const rewrite = document.querySelector('#rewrite');
 function clearPaper() {
+  if(genesis)delete root.dataset.ink;
+  releaseInput();
   hideTerrain();
   pointer = null;
   clearPicture();
@@ -130,11 +135,13 @@ function paintWood() {
 }
 
 function hideTerrain() {
+  revision++;
+  finishTransition?.();
+  phase('WRITING');
   section.classList.remove('grove');
   next.textContent='Continue';
   finishHint.hidden = true;
   maps.invalidate();
-  revision++;
   activeReveal=null;lateGraceAllowed=false;skip.hidden=true;
   clearTimeout(idleTimer);
   clearTimeout(graceTimer);cancelAnimationFrame(graceFrame);graceFrame=0;
@@ -153,6 +160,7 @@ function hideTerrain() {
 }
 
 function enableOrbit() {
+  phase('EXPLORE');
   activeReveal=null;skip.hidden=true;clearTimeout(graceTimer);cancelAnimationFrame(graceFrame);graceFrame=0;
   paper.hidden = true;
   model.classList.add('orbit');
@@ -161,7 +169,20 @@ function enableOrbit() {
   next.hidden = !strokes.length;
 }
 
+function ensureView(createView){
+    view ??= createView(model,event=>{
+      // A slow render may deliver a pointerdown *after* the timer although
+      // the actual event occurred within the correction interval. Honour
+      // the original timestamp and route the SAME event to the paper.
+      if(lateGraceAllowed && world.current===world.mountain && event.timeStamp<=writeUntil){
+        paper.onpointerdown(event);
+        if(pointer===event.pointerId)return true;
+      }
+      lateGraceAllowed=false;return false;
+    });
+}
 async function reveal(automatic) {
+  if(genesis && !strokes.length)return;
   if (pointer !== null || world.current !== world.mountain || activeReveal) return;
   clearTimeout(idleTimer);
   finishHint.hidden = true;
@@ -176,16 +197,14 @@ async function reveal(automatic) {
       automatic ? new Promise(resolve => setTimeout(resolve, 300)) : null
     ]);
     if (current !== revision || activeReveal!==state) return;
-    view ??= createView(model,event=>{
-      // A slow render may deliver a pointerdown *after* the timer although
-      // the actual event occurred within the correction interval. Honour
-      // the original timestamp and route the SAME event to the paper.
-      if(lateGraceAllowed && world.current===world.mountain && event.timeStamp<=writeUntil){
-        paper.onpointerdown(event);
-        if(pointer===event.pointerId)return true;
-      }
-      lateGraceAllowed=false;return false;
-    });
+    ensureView(createView);
+    if(genesis && !state.skipRequested && !motion.matches){
+      phase('LOWERING');
+      model.hidden=false;
+      await transition(600,true);
+      if(current!==revision || activeReveal!==state)return;
+    }
+    phase('REVEALING');
     const heights = world.raise();
     maps.raised();
     // The paper stays the actual pointer target during the existing grace
@@ -232,10 +251,11 @@ async function reveal(automatic) {
 
 activate(raise, () => reveal(false));
 activate(skip, () => {
+  if(phaseName()==='LIFTING')return finishTransition?.();
   const state=activeReveal;
   if(!state||pointer!==null)return;
   state.skipRequested=true;lateGraceAllowed=false;
-  if(!state.ready)return;
+  if(!state.ready){finishTransition?.();return;}
   clearTimeout(graceTimer);cancelAnimationFrame(graceFrame);graceFrame=0;writeUntil=performance.now();
   if(!state.finished)view?.finishReveal();
   if(activeReveal===state&&state.finished)enableOrbit();
@@ -273,6 +293,7 @@ activate(next, () => {
   title.textContent = '';
   view.overhead(() => {
     ink.clearRect(0, 0, paper.width, paper.height);
+    phase(wood?'WRITING_WOOD':'WRITING_WATER');
     section.classList.add('overlay');
     guide.textContent = wood ? '木' : '水';
     title.innerHTML = `Write <b lang="zh-Hant">${guide.textContent}</b>.`;
@@ -286,6 +307,7 @@ function startRain() {
   paper.hidden = true;
   section.classList.remove('overlay');
   guide.hidden = true;
+  phase('RAIN');
   title.textContent = 'Raining…';
   view.rainfall(world.rain, world.heights, ms => {
     world.advanceFlow(ms);
@@ -293,6 +315,7 @@ function startRain() {
     return world.flow?.depth;
   }, () => {
     if (!world.canAdvance) return;
+    phase('EXPLORE');
     title.textContent = 'shuǐ · water';
     next.hidden = false;
     model.classList.add('orbit');
@@ -300,4 +323,122 @@ function startRain() {
   });
 }
 
-offerDemo(section);
+const root=document.documentElement;
+const phaseName=()=>root.dataset.phase;
+const genesis=phaseName()==='WORLD_IDLE';
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const pick=document.querySelector('#pick');
+let finishTransition, tap;
+function phase(name){
+  if(!genesis)return;
+  root.dataset.phase=name;
+  section.style.removeProperty('--lift');
+  pick.hidden=name!=='WORLD_IDLE';
+}
+function transition(duration,lowering){
+  const token=revision;
+  const start=performance.now();
+  let frame;
+  return new Promise(resolve=>{
+    function finish(){
+      if(finishTransition!==finish)return;
+      cancelAnimationFrame(frame);
+      finishTransition=null;
+      if(token===revision){
+        view.present(lowering?0:1,lowering);
+        if(!lowering){
+          view.dismiss();
+          model.hidden=skip.hidden=true;
+          phase('WRITING');
+        }
+      }
+      resolve();
+    }
+    function animate(){
+      if(token!==revision || finishTransition!==finish)return;
+      const t=(performance.now()-start)/duration;
+      if(t>=1 || motion.matches)return finish();
+      const eased=t*t*(3-2*t);
+      const height=lowering?1-eased:eased;
+      section.style.setProperty('--lift',height);
+      view.present(height,lowering);
+      frame=requestAnimationFrame(animate);
+    }
+    finishTransition=finish;
+    animate();
+  });
+}
+function lift(){
+  if(phaseName()!=='WORLD_IDLE'||!view)return;
+  releaseInput();
+  phase('LIFTING');
+  skip.hidden=false;
+  transition(550,false);
+}
+function releaseInput(){
+  for(const id of [tap?.id,pointer]){
+    if(id!=null && paper.hasPointerCapture(id))paper.releasePointerCapture(id);
+  }
+  pointer=tap=null;
+  view?.releaseDrag();
+}
+function interrupt(){
+  releaseInput();
+  finishTransition?.();
+  view?.finishReveal();
+}
+async function openWorld(){
+  try{
+    ensureView((await import('./view.js')).createView);
+    view.present(0);
+    model.hidden=false;
+    phase('WORLD_IDLE');
+  }catch(error){
+    delete root.dataset.phase;
+    title.textContent='Cannot load 3D. Check WebGL 2.';
+    console.error(error);
+    return;
+  }
+  pick.onclick=lift;
+  function onSheet(e){
+    const b=paper.getBoundingClientRect();
+    const x=((e.clientX-b.left)/b.width-.5)*2/.66;
+    const z=(((e.clientY-b.top)/b.height-.5)*2/.66+.005/1.3*Math.sin(.96))/Math.cos(.96);
+    return Math.max(Math.abs(x*Math.cos(.12)+z*Math.sin(.12)),
+      Math.abs(z*Math.cos(.12)-x*Math.sin(.12)))<=1;
+  }
+  paper.addEventListener('pointerdown',e=>{
+    if(phaseName()!=='WORLD_IDLE')return;
+    if(!e.isPrimary || tap){releaseInput();return;}
+    if(e.button!==0 || !onSheet(e))return;
+    tap={id:e.pointerId,x:e.clientX,y:e.clientY};
+    paper.setPointerCapture(tap.id);
+  });
+  paper.addEventListener('pointermove',e=>{
+    if(e.pointerId===tap?.id && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)releaseInput();
+  });
+  paper.addEventListener('pointerup',e=>{
+    if(e.pointerId!==tap?.id)return;
+    tap=null;
+    if(onSheet(e))lift();
+  });
+  for(const type of ['pointercancel','lostpointercapture'])
+    paper.addEventListener(type,e=>{if(e.pointerId===tap?.id)tap=null;});
+  addEventListener('keydown',e=>{
+    if(e.repeat || document.querySelector('dialog[open]'))return;
+    if(e.key==='Enter' && phaseName()==='WORLD_IDLE')lift();
+    if(e.key!=='Escape')return;
+    if(phaseName()==='LIFTING'){
+      revision++;
+      finishTransition?.();
+      skip.hidden=true;
+      phase('WORLD_IDLE');
+      view.present(0);
+    }else if(activeReveal)hideTerrain();
+  });
+  addEventListener('blur',interrupt);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();});
+  motion.addEventListener('change',()=>{if(motion.matches){finishTransition?.();view.finishReveal();}});
+}
+if(genesis)openWorld();
+else offerDemo(section);

@@ -75,6 +75,15 @@
   #model:active { cursor: grabbing }
 
 </style>
+<script>
+if(new URLSearchParams(location.search).has('genesis')){
+  document.documentElement.dataset.phase='WORLD_IDLE';
+  const style=document.createElement('link');
+  style.rel='stylesheet';
+  style.href='./genesis.css';
+  document.head.append(style);
+}
+</script>
 <main>
   <header><h1 aria-live="polite">Write <b lang="zh-Hant">山</b>.</h1><button id="raise">Raise</button><button id="skip" aria-label="Skip reveal" hidden>Skip</button><button id="continue" hidden>Continue</button><button id="rewrite">Rewrite</button></header>
   <section aria-label="Writing paper">
@@ -97,6 +106,7 @@
       <div id="key"><b id="low"></b><i id="scale"></i><b id="high"></b></div>
       <div id="reading"></div>
     </div>
+    <button hidden id="pick">Lift the paper</button>
     <footer>
       <button id="save">Save</button>
       <p id="finishHint" role="status" hidden>Done? Tap Raise.</p>

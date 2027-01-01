@@ -23,10 +23,15 @@ def serve(route):
         new=old+('window.soakWorld=world;' if path.name=='ink.js' else 'window.soakFrame(renderer.info);')
         assert code.count(old)==1,(path,code.count(old))
         return route.fulfill(body=code.replace(old,new),content_type='text/javascript')
-    ctype={'html':'text/html','js':'text/javascript','mjs':'text/javascript','webp':'image/webp','png':'image/png','json':'application/json'}.get(path.suffix[1:],'application/octet-stream')
+    ctype={'css':'text/css','html':'text/html','js':'text/javascript','mjs':'text/javascript','webp':'image/webp','png':'image/png','json':'application/json'}.get(path.suffix[1:],'application/octet-stream')
     if not path.is_file():return route.fulfill(status=404,body='not found')
     route.fulfill(path=path,content_type=ctype)
 def save_report(): (out/'results.json').write_text(json.dumps(report,indent=2))
+entry='?genesis' if os.getenv('GENESIS') else ''
+def pick_up(page):
+ if entry:
+  page.locator('#pick').click()
+  page.wait_for_selector('[data-phase=WRITING]')
 with sync_playwright() as pw:
     # Headed mode preserves normal background scheduling; shell-headless evidence used Playwright defaults.
     background_defaults=['--disable-background-timer-throttling','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding'] if args.headed else None
@@ -34,7 +39,7 @@ with sync_playwright() as pw:
     report['browser']=b.version
     c=b.new_context(viewport={'width':1482,'height':687},reduced_motion='reduce',accept_downloads=True);page=c.new_page()
     page.add_init_script('('+INIT+')()');page.on('pageerror',lambda e:report['errors'].append(str(e)));page.on('response',lambda r:report['errors'].append(f'{r.status} {r.url}') if r.status>=400 else None);page.on('crash',lambda _:report['errors'].append('page crashed'))
-    page.route('https://local.invalid/**',serve);page.goto('https://local.invalid/');page.wait_for_function('!!window.soakWorld')
+    page.route('https://local.invalid/**',serve);page.goto('https://local.invalid/'+entry);pick_up(page);page.wait_for_function('!!window.soakWorld')
     paper=page.locator('section > canvas').first
     def draw(strokes):
         for line in strokes:

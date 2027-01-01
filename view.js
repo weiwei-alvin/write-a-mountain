@@ -1,3 +1,4 @@
+import {props} from './genesis.js';
 import {createOrbit} from './orbit.js';
 import {createForest} from './forest.js';
 import { inkMaterial } from './wash.js';
@@ -145,7 +146,29 @@ export function createView(canvas,resumePaper=null) {
     streaks = null;
   }
 
+  let stage;
+  function present(lift,lowering=false) {
+    stage ??= props(scene,camera,renderer,paper);
+    mesh.visible=false;
+    scene.background=null;
+    renderer.setClearAlpha(0);
+    stage.render(lift,lowering);
+  }
+  function dismiss() {
+    if(!stage)return;
+    stage.dispose();
+    stage=null;
+    scene.background=paper;
+    renderer.setClearAlpha(1);
+    mesh.visible=true;
+  }
+  function releaseDrag(){
+    if(drag && canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id);
+    drag=null;
+  }
   function stop() {
+    dismiss();
+    releaseDrag();
     cancelAnimationFrame(pendingDrag);
     pendingDrag=0;
     clearRain();
@@ -314,5 +337,5 @@ export function createView(canvas,resumePaper=null) {
     draw();
     ctx.drawImage(canvas, 0, 0,ctx.canvas.width,ctx.canvas.height);
   }
-  return {show, stop, overhead, reset, rainfall, capture, plant, look, finishReveal};
+  return {present, dismiss, releaseDrag, show, stop, overhead, reset, rainfall, capture, plant, look, finishReveal};
 }

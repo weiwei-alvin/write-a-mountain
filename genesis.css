@@ -1,0 +1,35 @@
+body {
+  --side: min(88vw, 86dvh, calc(100dvh - 108px));
+  background: radial-gradient(ellipse at 48% 18%, #fffdf5, #f2ecdd 85%);
+  color:#40372c;
+}
+main { width:var(--side) }
+section { background-color:transparent; aspect-ratio:1 }
+header,footer { position:absolute; left:4%; right:4%; width:auto; margin:0; z-index:4 }
+header { top:1dvh; flex-wrap:nowrap }
+footer { top:auto; bottom:calc((var(--side) - 100dvh)/2 + 1dvh); left:0; right:0 }
+button { border:none; border-radius:2px; font:16px Georgia,serif }
+#raise,#continue,#skip { background:#473c30 }
+#pick { position:absolute; top:71%; justify-self:center; letter-spacing:.1em; border-bottom:1px solid #998669 }
+section span { display:none }
+[data-phase=WRITING] section, [data-phase=LOWERING] section {
+  box-shadow: 0 calc(var(--lift,1)*12px) calc(var(--lift,1)*36px) #60462533;
+}
+:is([data-phase=WORLD_IDLE],[data-phase=LIFTING]) section { background-image:none!important }
+:is([data-phase=WORLD_IDLE],[data-phase=LIFTING]) footer,
+[data-phase=WORLD_IDLE] header,[data-phase=WRITING] footer,[data-phase=LOWERING] footer,
+[data-phase=REVEALING] footer, [data-phase=LIFTING] h1,
+[data-phase=LIFTING] #raise, [data-phase=LIFTING] #rewrite { display:none }
+[data-phase=LIFTING] header { justify-content:end }
+[data-phase=WORLD_IDLE] canvas:first-of-type { cursor:pointer }
+[data-phase=LOWERING] canvas:first-of-type { z-index:1 }
+[data-phase=WRITING][data-ink] h1 { visibility:hidden }
+@media(max-height:650px) {
+  header { top:0 }
+  footer { bottom:calc((var(--side) - 100dvh)/2) }
+}
+@media(max-width:460px) {
+  button { padding:0 7px; font-size:14px }
+  h1 { font-size:4vw }
+  footer { left:-4vw; right:-4vw }
+}
