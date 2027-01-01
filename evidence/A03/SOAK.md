@@ -1,0 +1,7 @@
+# A03 5-minute mature-wood stability check (2027-01-01 18:52 Taipei)
+
+Tested local commit `121e3ce660493fb8a99a8623f3c97201e4a0e813`; this exact tree `ab1003714b218d55aa1bf918ea425b7904581ff4` was published on the candidate branch as `adc39f01defe0027495301ef6182d89b9a6c6fff`. No application source was changed in this follow-up.
+
+Command `CHROME=/tmp/chromium python tests/17.py --repo /tmp/wam-a03 --out /tmp/wam-a03-soak --wood` exited 0. Actual 301.50s; Chromium 158.0.8127.0; ANGLE SwiftShader software rendering. First and last 30s median draw FPS 10.5 and 10.0 (4.76% drop; <=10% relative threshold PASS, absolute 30 FPS is NOT achieved in this environment). At rest the mature static world intentionally draws nothing. The world contains 75 trees, tick 1670 throughout; no non-finite water, budget error 1.07e-14; no crash/context loss/error; simulated freeze/active restored a real orbit; saved 1080×1590 PNG; Rewrite cleared world/ink and stopped draws. Native hidden state NOT observed in headless. Raw [results](soak-results.json).
+
+This is evidence of relative stability within this one candidate run, **not an actual UHD 710 pass**. No inference of speed improvement over A02's separate runs (worlds and machine load vary). Three newcomers, real iPhone and a physical UHD 710, actual native tab visibility, and final 17B selection remain outstanding. Keep main intact until user approves/validates.

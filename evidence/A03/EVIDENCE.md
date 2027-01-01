@@ -37,3 +37,5 @@ Base `bda41c712e339c4d5073e141c4ee28a4220efb9c` (A02). 本人 2027-01-01 18:26 �
 - Fresh final source: all 10 Node regression scripts exited zero (02/03/08/09/10A/10B/15/16A/A02/A03). Full output: [core-results.txt](core-results.txt).
 
 - Fresh real HTTP mouse gameplay: p1-live.py exit 0, Chromium 158.0.8127.0 / 200 / no page errors. Mountain auto-reveal, water, wood, drag, write more, save, rewrite and dry brush passed. Verified output PNG 1080x1590. [Result](p1-live-results.txt).
+
+- Final five-minute mature-wood run: relative stability passes (10.5→10 draw FPS, 4.76% decrease; no simulation drift, no error, restore and rewrite pass), absolute 30 FPS fails in this software environment. [Full report](SOAK.md).
