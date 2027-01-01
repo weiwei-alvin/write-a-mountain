@@ -69,6 +69,27 @@ export function makeHands(parent) {
   rod(.452,1.61,.037,.029,0x93572e);
   rod(1.61,1.72,.03,.03,0x2f2520);
   rod(1.72,1.736,.03,.026,0xc89a54);
+  // Fingers and fittings move rigidly with their grip. Bake their local
+  // transforms once so the renderer submits just three colored meshes.
+  const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.84});
+  for(const group of [left,right,brush]){
+    const position=[],normal=[],color=[],index=[];
+    for(const part of group.children){
+      part.updateMatrix();
+      const geo=part.geometry.clone().applyMatrix4(part.matrix);
+      const offset=position.length/3;
+      position.push(...geo.attributes.position.array);
+      normal.push(...geo.attributes.normal.array);
+      for(const i of geo.index.array)index.push(i+offset);
+      for(let i=0;i<geo.attributes.position.count;i++)color.push(...part.material.color.toArray());
+    }
+    group.clear();
+    const geometry=new T.BufferGeometry();
+    for(const [key,array] of Object.entries({position,normal,color}))
+      geometry.setAttribute(key,new T.Float32BufferAttribute(array,3));
+    geometry.setIndex(index);
+    group.add(new T.Mesh(geometry,paint));
+  }
   const held= new T.Quaternion().setFromUnitVectors(V(0,1,0),V(.42,.57,.71).normalize());
   const rest=new T.Quaternion().setFromUnitVectors(V(0,1,0),V(.17,.985,0).normalize());
   function pose(progress,release,tip,grip) {
