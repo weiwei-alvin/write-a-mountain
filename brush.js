@@ -1,63 +1,58 @@
-import {size,width} from './terrain.mjs';
+import {size} from './terrain.mjs';
+import {createRelief,surfaceAt,bakeRockWash,rockStrokeSeeds} from './landscape-art.mjs';
 
-// Build one paper-space rubbing per terrain. No screen-space randomness during orbit.
-export function rub(canvas, heights) {
-  const ctx = canvas.getContext('2d');
-  const last = size-1;
-  const scale = canvas.width/last;
-  const relief = Float32Array.from(heights,(h,i)=>Math.max(0,h+.10*width*(Math.floor(i/size)/last-.5)));
-  let seed = 619;
-  const rand = () => ((seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+// One terrain-space ink atlas per actual height field; no per-frame canvas work.
+// Layer 1 broad pigment pools, layer 2 fractured downhill cun strokes, layer 3
+// small broken ink deposits and paper threads. All are deterministic.
+export function rub(canvas,heights) {
+  const ctx=canvas.getContext('2d'),last=size-1,scale=canvas.width/last;
+  const relief=createRelief(heights),tones=bakeRockWash(relief);
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=size;
+  const t=tile.getContext('2d'),pixels=t.createImageData(size,size);
+  for(let i=0;i<tones.length;i++){
+    const k=i*4,v=tones[i];pixels.data[k]=pixels.data[k+1]=pixels.data[k+2]=v;pixels.data[k+3]=255;
+  }
+  t.putImageData(pixels,0,0);
+  ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
+  // Match cell-centre coordinates to the same UVs used by the terrain shader.
+  ctx.drawImage(tile,0,0,canvas.width,canvas.height);
   ctx.setTransform(scale,0,0,scale,0,0);
-  ctx.fillStyle='#808080';
-  ctx.fillRect(0,0,last,last);
-  ctx.lineCap='round';
-  // Bristles in a bundle share the same downhill path. Break their tips at different lengths.
-  for (let k=0;k<6800;k++) {
-    let x=rand()*last, y=rand()*last;
-    if (relief[Math.round(y)*size+Math.round(x)]<.008) continue;
-    const offset=1.25*(rand()-.5);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  const rand=(k,j)=>{let v=Math.imul(k+1,2654435761)^Math.imul(j+19,1597334677);v=Math.imul(v^(v>>>15),2246822519);return((v^(v>>>13))>>>0)/4294967295;};
+  for(const mark of rockStrokeSeeds(relief)){
+    let {x,y,length,width:w,angle,offset,alpha,dark,seed}=mark;
     const path=[];
-    const len=3+rand()**2*13;
-    for (let j=0;j<len;j++) {
-      const col=Math.round(x),row=Math.round(y);
-      if (col<1 || row<1 || col>=last || row>=last) break;
-      const i=row*size+col;
-      if (relief[i]<.002) break;
-      const dx=relief[i-1]-relief[i+1], dy=relief[i-size]-relief[i+size];
-      const angle=Math.atan2(dy,dx)+offset+ .48*Math.sin(x*.64+y*.46)+.52*(rand()-.5);
-      const u=Math.cos(angle),v=Math.sin(angle);
-      path.push([x,y,u,v]);
-      x+=u; y+=v;
+    for(let j=0;j<length;j++){
+      if(x<1||y<1||x>=last||y>=last)break;
+      const surface=surfaceAt(relief,x,y);
+      if(surface.height<.008||surface.slope<.0008)break;
+      const target=surface.angle+offset+.32*(rand(seed,j)-.5);
+      // Bend smoothly with terrain, limiting abrupt changes and broken strokes.
+      angle+=Math.atan2(Math.sin(target-angle),Math.cos(target-angle))*.48;
+      const step=.82+rand(seed,20+j)*.55;
+      path.push([x,y,Math.cos(angle),Math.sin(angle)]);
+      x+=Math.cos(angle)*step;y+=Math.sin(angle)*step;
     }
-    if (path.length<3) continue;
-    const dark=rand()<.56;
-    for (let bristle=0;bristle<5;bristle++) {
-      const d=(bristle-2)*.36;
+    if(path.length<3)continue;
+    ctx.lineWidth=w;ctx.strokeStyle=dark?'#171914':'#ece7da';ctx.globalAlpha=alpha;
+    // Interrupted ink patches; never comb entire ridge in parallel bristles.
+    ctx.beginPath();
+    for(let j=0;j<path.length;j++){
+      const [px,py]=path[j];
+      if(j===0||rand(seed,52+j)<.15)ctx.moveTo(px,py);else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    // A few offset dry-paper threads on broad strokes, rather than on all ridges.
+    if(w>1.45 && rand(seed,92)>.34){
+      ctx.globalAlpha=.19;ctx.lineWidth=.26+rand(seed,93)*.29;ctx.strokeStyle=dark?'#e3dac9':'#383d37';
       ctx.beginPath();
-      const end=path.length*(.6+.4*rand());
-      for (let j=0;j<end;j++) {
-        const [px,py,u,v]=path[j];
-        const r=d*(1-j/end*.55)+.28*(rand()-.5);
-        ctx.lineTo(px-v*r,py+u*r);
+      const offset=(rand(seed,95)-.5)*w;
+      for(let j=1;j<path.length;j++){
+        const [px,py,u,v]=path[j];if(j===1||rand(seed,100+j)<.35)ctx.moveTo(px-v*offset,py+u*offset);else ctx.lineTo(px-v*offset,py+u*offset);
       }
-      ctx.lineWidth=bristle===2 ? 1.35 : .14+.25*rand();
-      ctx.strokeStyle=dark?'#101010':'#fff';
-      ctx.globalAlpha=bristle===2 ? .27 : .35+.47*rand();
       ctx.stroke();
     }
   }
-  // Small deposits of ink interrupt the long combed strokes.
-  ctx.fillStyle='#141414';
-  for (let k=0;k<2300;k++) {
-    const x=rand()*last, y=rand()*last;
-    if (relief[Math.round(y)*size+Math.round(x)]<.032) continue;
-    for (let j=0;j<7;j++) {
-      ctx.globalAlpha=.22+.56*rand();
-      ctx.beginPath();
-      ctx.ellipse(x+rand()*3,y+rand()*1.5,.22+rand()*.62,.15+rand()*.28,-.3,0,Math.PI*2);
-      ctx.fill();
-    }
-  }
-  ctx.globalAlpha=1;
+  ctx.globalAlpha=1;ctx.setTransform(1,0,0,1,0,0);
 }

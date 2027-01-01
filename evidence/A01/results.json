@@ -1,0 +1,236 @@
+{
+  "viewport": [
+    1482,
+    687
+  ],
+  "renderTarget": 960,
+  "modes": {
+    "base": {
+      "standard": {
+        "before": {
+          "tick": 360,
+          "heights": "40dc483d6095cbe47d639f93700d468b6dbfa5a62297352a1b33d66d4f301e06",
+          "depth": "789eeaf2a63e00e199c3cbab0b1440c965369d199047788c48cef8881af1ef29",
+          "soil": "030bcbdb9a7f97e61f982840805c3d98ad1b7ad4b600b293a769015acc46ed22",
+          "wetCells": 6605,
+          "budget": {
+            "rain": 0.9999999999999998,
+            "remaining": 0.8130584882605966,
+            "outflow": 0.04708643775867684,
+            "absorbed": 0.13985507398072883
+          }
+        },
+        "info": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "calls": 3,
+          "triangles": 260102,
+          "geometries": 3,
+          "textures": 3
+        },
+        "prepareMs": 319.09999999962747,
+        "performance480": {
+          "elapsed": 30029.10000000149,
+          "bins": [
+            4,
+            2,
+            4,
+            3,
+            5,
+            4,
+            4,
+            4,
+            3,
+            3,
+            4,
+            4,
+            4,
+            3,
+            4,
+            4,
+            3,
+            3,
+            3,
+            4,
+            3,
+            4,
+            4,
+            4,
+            4,
+            3,
+            3,
+            5,
+            3,
+            4
+          ],
+          "frames": 109,
+          "triangles": 260102,
+          "fps": 3.6298124152903215,
+          "median": 4.0,
+          "min": 2,
+          "secondsAt30": 0
+        }
+      },
+      "skew": {
+        "before": {
+          "tick": 360,
+          "heights": "e5f4622033f402aec98202d75a44aceeffc2d89489c69e7efee5ca54ac760c27",
+          "depth": "09a8affa537c9ba429db5114296598f7319af32e5f0941fecc297630bb4155c9",
+          "soil": "c8ad5fd700a223a57cf918a9da1c52a2a0ccd30ac50cab97cb445eecc3f89d0c",
+          "wetCells": 7597,
+          "budget": {
+            "rain": 0.9999999999999998,
+            "remaining": 0.8457051147812311,
+            "outflow": 0.05228358173444565,
+            "absorbed": 0.10201130348432697
+          }
+        },
+        "info": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "calls": 3,
+          "triangles": 260102,
+          "geometries": 3,
+          "textures": 3
+        },
+        "prepareMs": 488.2999999988824
+      },
+      "free": {
+        "before": {
+          "tick": 360,
+          "heights": "1aff09a72573ad85e90bda16edbb10b757cf94b6abae73a99e333786f26def1d",
+          "depth": "d9293adf7bb925e0c28c84fca748f99adf1371833057d1912d1f4f0336bfb111",
+          "soil": "257a8aa0dc227d6b4096ce0499a4192c6ef0fdacb67f7ccbb2cba2d41e6c9914",
+          "wetCells": 6713,
+          "budget": {
+            "rain": 0.9999999999999998,
+            "remaining": 0.8498511946241015,
+            "outflow": 0.04425113736678388,
+            "absorbed": 0.10589766800911818
+          }
+        },
+        "info": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "calls": 3,
+          "triangles": 260102,
+          "geometries": 3,
+          "textures": 3
+        },
+        "prepareMs": 392.90000000037253
+      }
+    },
+    "a01": {
+      "standard": {
+        "before": {
+          "tick": 360,
+          "heights": "40dc483d6095cbe47d639f93700d468b6dbfa5a62297352a1b33d66d4f301e06",
+          "depth": "789eeaf2a63e00e199c3cbab0b1440c965369d199047788c48cef8881af1ef29",
+          "soil": "030bcbdb9a7f97e61f982840805c3d98ad1b7ad4b600b293a769015acc46ed22",
+          "wetCells": 6605,
+          "budget": {
+            "rain": 0.9999999999999998,
+            "remaining": 0.8130584882605966,
+            "outflow": 0.04708643775867684,
+            "absorbed": 0.13985507398072883
+          }
+        },
+        "info": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "calls": 3,
+          "triangles": 260102,
+          "geometries": 3,
+          "textures": 3
+        },
+        "prepareMs": 191.7999999988824,
+        "performance480": {
+          "elapsed": 30147.10000000149,
+          "bins": [
+            5,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            3,
+            2
+          ],
+          "frames": 113,
+          "triangles": 260102,
+          "fps": 3.748287563314362,
+          "median": 4.0,
+          "min": 2,
+          "secondsAt30": 0
+        }
+      },
+      "skew": {
+        "before": {
+          "tick": 360,
+          "heights": "e5f4622033f402aec98202d75a44aceeffc2d89489c69e7efee5ca54ac760c27",
+          "depth": "09a8affa537c9ba429db5114296598f7319af32e5f0941fecc297630bb4155c9",
+          "soil": "c8ad5fd700a223a57cf918a9da1c52a2a0ccd30ac50cab97cb445eecc3f89d0c",
+          "wetCells": 7597,
+          "budget": {
+            "rain": 0.9999999999999998,
+            "remaining": 0.8457051147812311,
+            "outflow": 0.05228358173444565,
+            "absorbed": 0.10201130348432697
+          }
+        },
+        "info": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "calls": 3,
+          "triangles": 260102,
+          "geometries": 3,
+          "textures": 3
+        },
+        "prepareMs": 230.09999999962747
+      },
+      "free": {
+        "before": {
+          "tick": 360,
+          "heights": "1aff09a72573ad85e90bda16edbb10b757cf94b6abae73a99e333786f26def1d",
+          "depth": "d9293adf7bb925e0c28c84fca748f99adf1371833057d1912d1f4f0336bfb111",
+          "soil": "257a8aa0dc227d6b4096ce0499a4192c6ef0fdacb67f7ccbb2cba2d41e6c9914",
+          "wetCells": 6713,
+          "budget": {
+            "rain": 0.9999999999999998,
+            "remaining": 0.8498511946241015,
+            "outflow": 0.04425113736678388,
+            "absorbed": 0.10589766800911818
+          }
+        },
+        "info": {
+          "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+          "calls": 3,
+          "triangles": 260102,
+          "geometries": 3,
+          "textures": 3
+        },
+        "prepareMs": 195.19999999925494
+      }
+    }
+  },
+  "errors": [],
+  "browser": "158.0.8127.0",
+  "stateIdentical": true
+}

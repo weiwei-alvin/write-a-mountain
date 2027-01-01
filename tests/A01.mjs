@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {createRelief, surfaceAt, bakeRockWash, rockStrokeSeeds} from '../landscape-art.mjs';
+import {terrain,size,width} from '../terrain.mjs';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+const fixture=JSON.parse(readFileSync(new URL('03.json',import.meta.url)));
+const field=paths=>terrain(paths.map(s=>s.map(([x,y,t])=>({x,y,t}))));
+const hash=a=>createHash('sha256').update(new Uint8Array(a.buffer)).digest('hex');
+const plain=terrain([]), original=field(fixture.standard), different=field(fixture.skew), before=hash(original);
+const relief=createRelief(original), blank=createRelief(plain);
+assert.ok(blank.every(h=>h<1e-6));
+assert.ok(relief.some(h=>h>.3));
+assert.equal(surfaceAt(blank,128,128).slope,0);
+assert.ok(surfaceAt(relief,115,105).height>0);
+const a=bakeRockWash(relief), b=bakeRockWash(relief), c=bakeRockWash(createRelief(different));
+assert.equal(a.length,size*size);
+assert.equal(hash(a),hash(b));
+assert.notEqual(hash(a),hash(c));
+assert.ok(new Set(a).size>45,'wash must have real tonal variation');
+const flat=bakeRockWash(blank);assert.deepEqual([...new Set(flat)],[128]);
+const seeds=rockStrokeSeeds(relief);
+assert.deepEqual(seeds,rockStrokeSeeds(relief));
+assert.equal(rockStrokeSeeds(blank).length,0);
+assert.ok(seeds.length>200);
+for (const {x,y,length,width:span,angle,alpha} of seeds){
+  assert.ok(x>=0&&x<size&&y>=0&&y<size);
+  assert.ok(length>=2&&length<=21&&span>0&&Number.isFinite(angle)&&alpha>0&&alpha<=1);
+}
+assert.equal(hash(original),before,'art must not mutate terrain');
+console.log(JSON.stringify({cells:a.length,tones:new Set(a).size,strokes:seeds.length,worldHash:before,washHash:hash(a)}));

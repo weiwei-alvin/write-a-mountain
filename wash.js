@@ -33,20 +33,33 @@ export function inkMaterial(scene) {
         float h = max(0.,p.y+.10*p.z);
         vec3 fibre = texture2D(paper,screen).rgb;
         vec2 q = p.xz + vec2(.14,-.38)*h;
-        float cloud = grain(q*.009)+.5*grain(q*.031)+.25*grain(q*.12);
-        float dry = grain(q*vec2(.34,.052)+cloud*.004);
+        float cloud = grain(q*.013)+.5*grain(q*.039);
+        float dry = grain(q*vec2(.21,.085)+cloud*.004);
         float marks = .502-texture2D(brush,p.xz*vec2(1.,-1.)/${width.toFixed(6)}+.5).r;
-        float shade = dot(normalize(n),normalize(vec3(.8,-.35,-.45)));
-        float bleed = smoothstep(0.,.055,h*(1.+.82*cloud));
-        float body = 1.-exp(-3.3*h);
-        float folds = smoothstep(.02,.36,h);
-        float ink = .125*bleed + body*(.77+.24*shade)
-                  + bleed*(.34*cloud+.19*dry+.095*grain(q*.67))
-                  + marks*(.23*bleed+.32*folds);
-        // Leave broken threads of paper between the darkest ridges.
-        ink -= .09*folds*smoothstep(.14,.38,-marks+.25*dry);
-        vec3 pigment = mix(vec3(.042,.052,.046),vec3(.004,.009,.011),smoothstep(.48,.98,ink));
-        gl_FragColor = vec4(mix(pigment,fibre,pow(1.-clamp(ink,0.,1.),2.25)),1.);
+        vec3 normal = normalize(n);
+        float shade = dot(normal,normalize(vec3(.78,-.27,-.43)));
+        // A wash mapped only to xz stretches into long hairs on steep faces.
+        // Project broken rock patches vertically as well, then weight by slope.
+        // This is pigment only: it never changes the surface or silhouette.
+        float tiltWeight = smoothstep(.18,.78,length(cameraPosition.xz)/max(.001,length(cameraPosition)));
+        float cliff = smoothstep(.12,.68,1.-max(0.,normal.y))*mix(.25,1.,tiltWeight);
+        vec2 side = vec2(dot(p.xz,vec2(.84,.54))+.38*h,h*1.22+.10*p.z);
+        float stone = grain(side*vec2(.025,.017))+.36*grain(side*.075+cloud*.003);
+        float planes = smoothstep(-.17,.16,stone)-.5;
+        float broken = smoothstep(.06,.14,stone)-smoothstep(.19,.30,stone);
+        float facets = cliff*(.21*planes+.16*broken);
+        float bleed = smoothstep(0.,.055,h*(1.+.65*cloud));
+        float body = 1.-exp(-3.05*h);
+        float folds = smoothstep(.025,.29,h);
+        // Atmosphere is a mild change in pigment, not fog or a second landscape.
+        float far = clamp(-dot(p.xz,cameraPosition.xz)/max(2.1,length(cameraPosition.xz))*0.29+.5,0.,1.);
+        float ink = .13*bleed + body*(.76+.18*shade)
+                  + bleed*(.21*cloud+.10*dry+.065*grain(q*.5))
+                  + marks*(.35*bleed+.39*folds)+facets*bleed;
+        ink -= .13*folds*smoothstep(.08,.34,-marks+.15*dry);
+        ink *= 1.-.10*far;
+        vec3 pigment = mix(vec3(.055,.061,.048),vec3(.006,.010,.009),smoothstep(.44,.87,ink));
+        gl_FragColor = vec4(mix(pigment,fibre,pow(1.-clamp(ink,0.,1.),2.15)),1.);
         #include <colorspace_fragment>
       }`
   });

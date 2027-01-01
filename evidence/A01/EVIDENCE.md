@@ -1,0 +1,35 @@
+# A01 — Surface art refinement / 山水畫級山體與湖岸
+
+**Isolated candidate, not a release decision.** Alvin assigned A01 at 15:53 Taipei, 2027-01-01. Base main `0c0b817c9d26c16cc260a47ab042f6f7c58a8bb8` (contains 16A/17A). A01 changes only visual production files `brush.js`, `wash.js`, `lake.js` and adds `landscape-art.mjs`; no paper/writing, camera, physics, topology, roots, rainfall or export changes. P2, A02–A05, and fog 07 not merged. Original ticket included in prompts/A01.md.
+
+## Direction and implementation
+- Replace long, uniform comb-like strokes with a deterministic terrain-space pigment atlas: broad multi-scale pools, field-derived slope and local concavity/crest, short broken angular brush deposits and intermittent dry-paper threads. One baked 1024² texture per terrain, no per-frame CPU painting or new sampler / geometry. Dark masses collect in relief hollows and become layered mineral surfaces.
+- Near-steep faces mix a vertically projected, world-anchored ink pattern so texture does not stretch as long hairs. Tilt-dependent weight reduces overhead projection distortion. Mild far-side pigment attenuation only; no dynamic or volumetric fog. Entire original terrain geometry and mountain silhouette remain exactly unchanged, so this does not invent irregular peaks or falsely claim to fix the underlying geometric cone shape.
+- Celadon-to-deep-green water pigment follows actual water depth. Fine irregular glints replace strong parallel stripes. Shore transitions reveal actual bank with feathered alpha only within the original .002 depth cutoff; dry cells remain discarded. This is rendering coverage, not altered water depth. Softened color and edge help avoid a glossy strip; geometry shape remains the actual simulated lake, including the straight dam edge.
+- Paper asset and tree rendering unchanged. No external assets; original procedural code only.
+
+## Fixed camera, real world state
+Reproduce `CHROME=/path/to/chrome python tests/A01.py --base /path/to/pinned-base --out /tmp/a01`. Tested Chromium Headless Shell 158.0.8127.0 on SwiftShader, 1482×687 browser, 960² actual WebGL render. Test route provides camera/render controls only; terrain and flow use original WritingWorld, deterministic 360 steps at 6,000 ms, same timestamped rain strokes and camera coordinates. Synthetic standard, skew, and free-form fixture are not claimed to be three human players or Alvin's own strokes.
+
+[Standard](standard-pair.jpg) · [Skew](skew-pair.jpg) · [Free form](free-pair.jpg): top and low view before/after (six pairs). [Side views](side-pairs.jpg): three more pairs. [Detail crop](detail.jpg), [360px samples](thumbnails.jpg). The images are actual render screenshots resized/cropped for comparison, no hand retouching. [Fixture](fixtures.json), [raw PNG checksums](raw-screenshot-sha256.txt), [metrics](results.json) regenerate images; raw PNGs not committed.
+
+- All three before/after height, water depth, soil hashes, tick, wet-cell count and normalized water-budget values matched exactly, and each render left world unchanged. Wet cells (depth >=.002): standard 6,605; skew 7,597; free-form 6,713 in both variants. Same rendered triangle count (260,102) and geometry/texture counts (3/3) and draw calls (3). Each view showed visual change. Standard three peaks and valleys remain distinct; 360px montage visually inspected by author, not independent human evaluation.
+- A01 isolated unit test generated 185 pigment values and 2,660 deterministic strokes in standard case, all on actual relief; blank yields flat neutral ink and zero stroke seeds, different relief produces different atlas. [Unit output](ART-TEST.json).
+- Existing core 02,03,08,09,10A,10B,15,16A all passed (8 scripts), output matches base byte-for-byte except timing fields in 02. A01 new unit passed (9 scripts total). [10A](CORE-10A.json) verifies two measured lake regions of 2,197 and 2,100 cells with standard base stroke; cut baseline zero in those windows, max water mass error ~3e-14. No new causality is claimed; existing proof preserved.
+- Actual HTTP entry test `tests/p1-live.py`: browser 158.0.8127.0 HTTP 200, zero errors, mouse mountain→water→wood→orbit 480→960→write more→save→rewrite→dry patch; 1080×1590 PNG decoded.
+
+## Performance
+30-second GPU-completion fixed low view in the same renderer at 480×480 with actual full ground + lake triangles, flow frozen and shader time fixed, software not physical GPU. Before 109 frames/30.0291s = **3.63 FPS**; after 113 frames/30.1471s = **3.75 FPS**. Both one-second median 4, min 2, 0/30 seconds >=30. This run observed no material regression; variance and actual normal-motion rain/Intel hardware remain unverified. Atlas prepared once: in this run base times 319/488/393ms and candidate 192/230/195ms in respective fixtures (includes first render; not a guaranteed speedup). User's release gate requires real UHD 710. Do not equate software results or test hooks with 30 FPS on the physical PC.
+
+## Remaining acceptance
+- Hardware UHD 710 real rain/orbit, iPhone Safari, actual independent three first-time observers' aesthetic and comprehension feedback, and any selected final production combination. No participants or physical device available. Real background hidden state requires native browser; do not treat CDP freeze as hidden visibility.
+- A01 is a visual candidate only. To use old material, retain base production assets or do not merge this branch; never force-push main. If adopted, retest exact merged 17B after integration and obtain owner release approval.
+
+## Five-minute stability and recovery (fresh A01 candidate)
+
+`CHROME=/tmp/chromium python tests/17.py --repo /tmp/wam-a01 --out /tmp/wam-a01-soak` ran the real browser entry path **mountain + water** to completion. Local exact production commit `5ea5768079afe98c1b517a8399a6a20456ad282f`; final evidence-only additions and prompt whitespace cleanup do not change those production blobs.
+
+- [Raw report](soak.json), [start/end pair](soak-pair.jpg). Real 300.3004s; first/last 30s medians 2→3 FPS, no relative deterioration; absolute software rendering far below 30. Stable draw calls 3, triangles 260,102, geometries/textures 3/3 for full run; zero page/HTTP errors, context loss or non-finite/negative water.
+- Rain 1 normalized unit, remaining water 0.7574946244→0.6963703821, wet cells 5,595→4,576. Maximum unit-budget discrepancy ~3.53e-14, remaining-water change final 30s −2.04e-8. World trends stable without changing underlying rules.
+- Real tab switch for 15s did not trigger native hidden state in headless shell. Fallback Chrome CDP frozen 15s → active, continued rendering and simulation, 1080×1590 PNG valid, Rewrite cleared world/ink and stopped new draws. True background visibility still not verified. Wood interaction separately passed the live P1 smoke test; no A01 mature-wood five-minute soak claim.
+- Formal UHD 710, physical iOS, and three independent participants are not available; A01 is an independent deliverable awaiting owner acceptance, not a claim of all gates passed. Run 17B again on any selected integrated production SHA.

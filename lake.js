@@ -9,6 +9,7 @@ export function createLake(land, noise) {
   depth.setUsage(THREE.DynamicDrawUsage);
   geometry.setAttribute('waterDepth', depth);
   const material = new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false,
     uniforms: {seconds: {value: 0}, grain: {value:noise}},
     vertexShader: `
       attribute float waterDepth;
@@ -27,25 +28,29 @@ export function createLake(land, noise) {
       uniform sampler2D grain;
       void main() {
         if (depth < .002) discard;
-        // Linear RGB celadon washes. Shore colour never moves the depth cutoff.
+        // Celadon pigment: genuine water depth decides the value and shoreline.
         vec2 q=point;
         float wash=texture2D(grain,q*.014).r-.5;
-        float tooth=texture2D(grain,q*.29).r-.5;
-        float body=smoothstep(.002,.057,depth+.006*wash);
-        vec3 color=mix(vec3(.42,.60,.51),vec3(.043,.147,.153),body);
-        color*=1.+.24*wash+.18*tooth;
-        float bank=1.-smoothstep(.002,.008,depth);
-        color=mix(color,vec3(.065,.123,.10),bank*(.72+.38*tooth));
-        float lip=1.-smoothstep(.0,.003,abs(depth-.010+.002*wash));
-        color=mix(color,vec3(.8,.82,.66),lip*(.24+.3*wash));
-        // Wind breaks the glints into short strokes fixed to the water plane.
-        float t=seconds*.32;
-        float phase=q.y*216.+sin(23.*q.x+t)*1.65+wash*2.6;
-        float ripple=sin(phase+t*3.)*.5+.5;
-        float gaps=texture2D(grain,q*vec2(.017,.046)+vec2(t*.0009,0.)).r;
-        float glint=pow(ripple,12.)*smoothstep(.44,.81,gaps);
-        color=mix(color,vec3(.91,.92,.8),(.48*glint+.012*ripple)*(1.-bank));
-        gl_FragColor=vec4(color,1.);
+        float tooth=texture2D(grain,q*.22).r-.5;
+        float body=smoothstep(.002,.057,depth+.004*wash);
+        vec3 color=mix(vec3(.48,.64,.56),vec3(.050,.156,.158),body);
+        color*=1.+.16*wash+.09*tooth;
+        // Feathered warm wet pigment along the shallow edge; no extra wet pixels.
+        float bank=1.-smoothstep(.002,.012,depth);
+        color=mix(color,vec3(.19,.26,.20),bank*(.48+.22*tooth));
+        float lip=1.-smoothstep(.001,.0045,abs(depth-.009+.002*wash));
+        color=mix(color,vec3(.67,.73,.61),lip*(.15+.17*wash));
+        // Broken elongated pale reflections, not bright parallel white lines.
+        float t=seconds*.26;
+        float phase=q.y*183.+sin(21.*q.x+t)*1.35+wash*3.5;
+        float ripple=sin(phase+t*2.8)*.5+.5;
+        float gaps=texture2D(grain,q*vec2(.022,.065)+vec2(t*.0007,0.)).r;
+        float glint=pow(ripple,14.)*smoothstep(.58,.84,gaps);
+        color=mix(color,vec3(.74,.80,.70),(.37*glint+.009*ripple)*(1.-bank));
+        // Fade only INSIDE the existing wet mask to reveal the actual bank beneath.
+        // The opaque inner lake and all water geometry/state remain unchanged.
+        float coverage=mix(.32,1.,smoothstep(.002,.014,depth));
+        gl_FragColor=vec4(color,coverage);
         #include <colorspace_fragment>
       }`
   });
