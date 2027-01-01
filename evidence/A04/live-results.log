@@ -1,0 +1,4 @@
+full rain-done {'tick': 279, 'budget': {'rain': 0.9999999999999998, 'remaining': 0.8585299504132754, 'outflow': 0.03092254685503469, 'absorbed': 0.11054750273168508}, 'lakeCells': 4979, 'visibleCells': 9939}
+full after-30 {'tick': 1817, 'budget': {'rain': 0.9999999999999998, 'remaining': 0.7522863442528542, 'outflow': 0.056693099408578564, 'absorbed': 0.191020556338587}, 'lakeCells': 4103, 'visibleCells': 4922}
+cut rain-done {'tick': 288, 'budget': {'rain': 0.9999999999999998, 'remaining': 0.8034766468366895, 'outflow': 0.06911077783701357, 'absorbed': 0.1274125753262947}, 'lakeCells': 5024, 'visibleCells': 10774}
+cut after-30 {'tick': 1834, 'budget': {'rain': 0.9999999999999998, 'remaining': 0.008594244931533513, 'outflow': 0.7791301571182538, 'absorbed': 0.2122755979502522}, 'lakeCells': 0, 'visibleCells': 304}

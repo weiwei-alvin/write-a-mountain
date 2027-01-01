@@ -22,6 +22,15 @@ On a 256 × 256 grid, upright segments form ridges and horizontal segments form 
 
 **This simplified shallow-water model is a visual simulation. It is unsuitable for hydrological analysis.**
 
+### One stroke changes where the water stays
+
+[![Controlled side-by-side comparison: a mountain with two lakes and a mountain with no lakes](evidence/A04/scroll-comparison.jpg)](evidence/A04/EVIDENCE.md)
+
+This controlled example uses the same three uprights, identical water strokes and identical 2,280 rain impacts; the only input change is the horizontal bottom segment of 山. After 3,600 simulation steps (60 simulated seconds), the intact example retained **75.1%** of the normalized rainfall on the surface, while the open example retained **0%**. This is a fixture-specific outcome, not a promise about every drawing. Both initially received and retained rain; the open valleys drained over time.
+
+[30-second evidence draft](evidence/A04/proof-film-draft.mp4) · [Time snapshots](evidence/A04/time-comparison.jpg) · [Depth and cross-section](evidence/A04/depth-section.jpg) · [Actual browser cross-check](evidence/A04/live-browser.jpg) · [Exact inputs, per-cell output and reproduction](evidence/A04/EVIDENCE.md). The draft contains explicitly labeled edited gameplay and fixed simulated-time snapshots, not a continuous sixty-second real-time clip. It was recorded on the pinned A02 main and must be re-recorded on the final submission candidate.
+
+
 ## Run locally
 
 From the repository root, start a static server with Python 3.
