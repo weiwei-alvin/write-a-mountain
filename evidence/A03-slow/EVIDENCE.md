@@ -26,3 +26,5 @@ Base prior independent candidate `28eb2bb9121f864334d2179df9a7f54704187935`; no 
 The previous A03 candidate had one relative stability pass, but this timing revision needs its own candidate soak and actual hardware, real newcomer and physical phone validation; 17B must rerun on the final selected source after any change. Existing main is still A02; it may be retained if this candidate does not pass. Rain aesthetics are a separate prototype, not included in this change.
 
 - All 10 Node regressions on final source exited 0 (02/03/08/09/10A/10B/15/16A/A02/A03). [Core results](core-results.txt).
+
+- New candidate 5-minute soak: 302.71s, stable water/72 trees and recovery/rewrite; median 15.5→13.0 (16.13% loss), relative gate FAIL; absolute software FPS under 30. [Full results and limits](SOAK.md). Previous section does not supersede this new run.
