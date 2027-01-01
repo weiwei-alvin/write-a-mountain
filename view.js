@@ -1,10 +1,11 @@
 import { inkMaterial } from './wash.js';
 import { createLake } from './lake.js';
+import { createMist, mistSeconds, mistVisible } from './mist.mjs';
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
 import { fallTicks } from './rain.mjs';
 import { size, width } from './terrain.mjs';
 
-export function createView(canvas) {
+export function createView(canvas, {mistEnabled = new URLSearchParams(location.search).get("mist") === "1"} = {}) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
   renderer.setSize(960, 960, false);
   renderer.setClearColor(0xfffef9);
@@ -17,7 +18,34 @@ export function createView(canvas) {
 
   const lake = createLake(geometry);
   scene.add(lake.mesh);
+  // Trial is explicitly opt-in (?mist=1); no extra resource or loop in normal play.
+  const mist = mistEnabled ? createMist() : null;
+  if (mist) scene.add(mist.mesh);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let mistActive = false, mountainIdle = false, mistStart = 0, mistFrame;
   let yaw, tilt, drag, frame;
+  function canDrift() {
+    return mountainIdle && !motion.matches && !document.hidden &&
+      mistVisible(mistEnabled,mistActive,tilt);
+  }
+  function idleMist() {
+    mistFrame = undefined;
+    if (!canDrift()) return;
+    draw();
+    syncIdleMist();
+  }
+  function stopIdleMist() {
+    cancelAnimationFrame(mistFrame);
+    mistFrame = undefined;
+  }
+  function syncIdleMist() {
+    if (!canDrift()) stopIdleMist();
+    else if (mistFrame === undefined) mistFrame = requestAnimationFrame(idleMist);
+  }
+  if (mist) {
+    motion.addEventListener('change',syncIdleMist);
+    document.addEventListener('visibilitychange',syncIdleMist);
+  }
   function draw() {
     // The first view matches the paper exactly. Fit the corners during orbit.
     const extent = width/2 * (Math.abs(Math.cos(yaw)) + Math.abs(Math.sin(yaw)));
@@ -27,6 +55,7 @@ export function createView(canvas) {
     camera.rotation.order = 'YXZ';
     camera.rotation.set(tilt-Math.PI/2, yaw, 0);
     camera.position.set(0,0,5).applyQuaternion(camera.quaternion);
+    mist?.update(mistEnabled,mistActive,tilt,mistSeconds(performance.now(),mistStart,motion.matches));
     renderer.render(scene,camera);
   }
 
@@ -44,6 +73,7 @@ export function createView(canvas) {
     const pitch = drag.tilt === 0 ? Math.max(Math.abs(dy), Math.abs(dx)) : dy;
     tilt = THREE.MathUtils.clamp(drag.tilt + pitch*Math.PI, 0, Math.PI*.46);
     draw();
+    syncIdleMist();
   };
   canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
     if (e.pointerId === drag?.id) drag = null;
@@ -59,6 +89,9 @@ export function createView(canvas) {
   }
 
   function stop() {
+    mistActive = mountainIdle = false;
+    stopIdleMist();
+    if (mist) mist.mesh.visible = false;
     clearRain();
     lake.mesh.visible = false;
     cancelAnimationFrame(frame);
@@ -89,7 +122,15 @@ export function createView(canvas) {
       draw();
       start ??= performance.now();
       // Give the final mountain frame a paint before exposing the caption.
-      frame = requestAnimationFrame(t < 1 ? descend : onComplete);
+      frame = requestAnimationFrame(t < 1 ? descend : () => {
+        mistActive = mountainIdle = true;
+        mistStart = performance.now();
+        if (mist) {
+          draw();
+          syncIdleMist();
+        }
+        onComplete();
+      });
     }
     descend();
   }
@@ -149,6 +190,8 @@ export function createView(canvas) {
       if (rain.done) {
         frame = requestAnimationFrame(afterRain);
         clearRain();
+        mistActive = true;
+        mistStart = performance.now();
         renderer.setSize(960, 960, false);
         draw();
         onComplete();

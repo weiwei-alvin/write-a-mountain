@@ -1,0 +1,310 @@
+{
+  "base": "45036a99b9d3c13854c8303438f56ddc9a84dc19",
+  "viewport": [
+    1482,
+    687
+  ],
+  "errors": [],
+  "modes": {
+    "off": {
+      "front": {
+        "yaw": 0,
+        "tilt": 1.3962634015954636,
+        "zoom": 0.7692307692307692,
+        "visible": false,
+        "seconds": null,
+        "geometry": 2,
+        "textures": 2,
+        "calls": 2,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "terrainHash": "9c58d0f0f1cb7916974e7da4f53a3a7438aad489bcb0b220e05f96e4af7ccbe4",
+      "benchmark": {
+        "elapsedMs": 30003.5,
+        "frames": 126,
+        "fps": 4.199510057159999,
+        "secondBins": [
+          4,
+          5,
+          3,
+          4,
+          4,
+          4,
+          5,
+          5,
+          4,
+          5,
+          4,
+          4,
+          5,
+          4,
+          5,
+          3,
+          4,
+          3,
+          4,
+          4,
+          4,
+          5,
+          4,
+          5,
+          4,
+          5,
+          4,
+          4,
+          4,
+          4
+        ],
+        "median": 4.0,
+        "secondsAt30": 0
+      },
+      "side": {
+        "yaw": -1.2214100225944156,
+        "tilt": 1.1868787802986707,
+        "zoom": 0.6000688307281817,
+        "visible": false,
+        "seconds": null,
+        "geometry": 2,
+        "textures": 2,
+        "calls": 2,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "top": {
+        "yaw": 0,
+        "tilt": 0,
+        "zoom": 0.7692307692307692,
+        "visible": false,
+        "seconds": null,
+        "geometry": 2,
+        "textures": 2,
+        "calls": 2,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "lake": {
+        "yaw": 0,
+        "tilt": 1.2217304763960306,
+        "zoom": 0.7223769516562382,
+        "visible": false,
+        "seconds": null,
+        "geometry": 3,
+        "textures": 2,
+        "calls": 3,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "savedSize": [
+        1080,
+        1590
+      ],
+      "rewriteClean": true
+    },
+    "on": {
+      "front": {
+        "yaw": 0,
+        "tilt": 1.3962634015954636,
+        "zoom": 0.7692307692307692,
+        "visible": true,
+        "seconds": 0,
+        "geometry": 3,
+        "textures": 2,
+        "calls": 3,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "terrainHash": "9c58d0f0f1cb7916974e7da4f53a3a7438aad489bcb0b220e05f96e4af7ccbe4",
+      "benchmark": {
+        "elapsedMs": 30182.700000000186,
+        "frames": 129,
+        "fps": 4.273971513482863,
+        "secondBins": [
+          5,
+          5,
+          5,
+          4,
+          2,
+          5,
+          4,
+          5,
+          4,
+          4,
+          5,
+          4,
+          5,
+          4,
+          4,
+          5,
+          5,
+          5,
+          3,
+          3,
+          4,
+          4,
+          4,
+          5,
+          4,
+          4,
+          5,
+          4,
+          5,
+          4
+        ],
+        "median": 4.0,
+        "secondsAt30": 0
+      },
+      "side": {
+        "yaw": -1.2214100225944156,
+        "tilt": 1.1868787802986707,
+        "zoom": 0.6000688307281817,
+        "visible": true,
+        "seconds": 0,
+        "geometry": 3,
+        "textures": 2,
+        "calls": 3,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "top": {
+        "yaw": 0,
+        "tilt": 0,
+        "zoom": 0.7692307692307692,
+        "visible": false,
+        "seconds": 0,
+        "geometry": 3,
+        "textures": 2,
+        "calls": 2,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "reducedA": {
+        "yaw": 0,
+        "tilt": 1.3958971175738952,
+        "zoom": 0.7692307692307692,
+        "visible": true,
+        "seconds": 0,
+        "geometry": 3,
+        "textures": 2,
+        "calls": 3,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "reducedB": {
+        "yaw": 0,
+        "tilt": 1.3958971175738952,
+        "zoom": 0.7692307692307692,
+        "visible": true,
+        "seconds": 0,
+        "geometry": 3,
+        "textures": 2,
+        "calls": 3,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "reducedNoIdleDraw": true,
+      "animatedA": {
+        "yaw": 0,
+        "tilt": 1.3958971175738952,
+        "zoom": 0.7692307692307692,
+        "visible": true,
+        "seconds": 39.175599999999626,
+        "geometry": 3,
+        "textures": 2,
+        "calls": 3,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "animatedB": {
+        "yaw": 0,
+        "tilt": 1.3958971175738952,
+        "zoom": 0.7692307692307692,
+        "visible": true,
+        "seconds": 48.011799999999816,
+        "geometry": 3,
+        "textures": 2,
+        "calls": 3,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "restoredReduced": {
+        "yaw": 0,
+        "tilt": 1.3958971175738952,
+        "zoom": 0.7692307692307692,
+        "visible": true,
+        "seconds": 55.06620000000019,
+        "geometry": 3,
+        "textures": 2,
+        "calls": 3,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "restoredReducedB": {
+        "yaw": 0,
+        "tilt": 1.3958971175738952,
+        "zoom": 0.7692307692307692,
+        "visible": true,
+        "seconds": 55.06620000000019,
+        "geometry": 3,
+        "textures": 2,
+        "calls": 3,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "restoredNoIdleDraw": true,
+      "topNormalNoIdleDraw": true,
+      "topNormal": {
+        "yaw": 0,
+        "tilt": 0,
+        "zoom": 0.7692307692307692,
+        "visible": false,
+        "seconds": 59.79829999999981,
+        "geometry": 3,
+        "textures": 2,
+        "calls": 2,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "lake": {
+        "yaw": 0,
+        "tilt": 1.2217304763960306,
+        "zoom": 0.7223769516562382,
+        "visible": true,
+        "seconds": 0,
+        "geometry": 4,
+        "textures": 2,
+        "calls": 4,
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+      },
+      "savedSize": [
+        1080,
+        1590
+      ],
+      "rewriteClean": true
+    }
+  },
+  "browser": "158.0.8127.0",
+  "sameTerrain": true,
+  "sameFrontCamera": true,
+  "fpsDeltaPct": 1.773098654589722,
+  "frontDiff": {
+    "changedPixels": 5318,
+    "size": [
+      536,
+      537
+    ],
+    "bbox": [
+      48,
+      205,
+      492,
+      259
+    ]
+  },
+  "topDiff": {
+    "changedPixels": 0,
+    "size": [
+      536,
+      537
+    ],
+    "bbox": null
+  },
+  "movingDiff": {
+    "changedPixels": 5828,
+    "size": [
+      536,
+      537
+    ],
+    "bbox": [
+      42,
+      205,
+      493,
+      259
+    ]
+  }
+}
