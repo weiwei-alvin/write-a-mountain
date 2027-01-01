@@ -82,7 +82,7 @@ with sync_playwright() as pw:
     page.screenshot(path=out/'end.png');save_report();print('SOAK',m1,m2,report['dropPct'],report['wallElapsed'],flush=True)
     # Real tab switch; in shell headless both documents stay visible. Also freeze/resume
     # via Chromium lifecycle, explicitly separate from a native tab visibility test.
-    before=page.evaluate(SAMPLE);q=c.new_page();q.goto('data:text/html,<h1>Other tab</h1>');q.bring_to_front();hidden=page.evaluate('document.visibilityState');time.sleep(15);page.bring_to_front()
+    before=page.evaluate(SAMPLE);q=c.new_page();q.bring_to_front();hidden=page.evaluate('document.visibilityState');time.sleep(15);page.bring_to_front()
     report['tabSwitch']={'observed':hidden,'after':page.evaluate('document.visibilityState'),'seconds':15};
     if hidden!='hidden':
         session=c.new_cdp_session(page);session.send('Page.setWebLifecycleState',{'state':'frozen'});time.sleep(15);session.send('Page.setWebLifecycleState',{'state':'active'});report['freezeFallbackSeconds']=15
