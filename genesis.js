@@ -24,7 +24,7 @@ export function props(scene, camera, renderer, sheet) {
   paper.renderOrder=1;
 
   const brush=new T.Group();
-  brush.position.set(1.65,.064,.29);
+  brush.position.set(1.61,.064,.29);
   brush.rotation.y=-.24;
   group.add(brush);
   // Axial sections of the lacquer, ferrule and tapered wet hair.
@@ -45,10 +45,11 @@ export function props(scene, camera, renderer, sheet) {
   light.position.set(-3,5,2);
   group.add(light,new T.AmbientLight(0xfff4de,1.1));
   const penShadow=plane(1,shadow.material.map);
-  penShadow.scale.set(.17,2.39,1);
+  penShadow.material.opacity=.45;
+  penShadow.scale.set(.13,2.39,1);
   penShadow.rotation.order='YXZ';
   penShadow.rotation.y=brush.rotation.y;
-  penShadow.position.set(1.691,0,.34);
+  penShadow.position.set(1.635,0,.31);
 
   function render(lift, lowering=false) {
     const distance=lowering?0:1-lift;

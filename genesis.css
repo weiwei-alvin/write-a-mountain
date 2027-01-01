@@ -33,3 +33,11 @@ section span { display:none }
   h1 { font-size:4vw }
   footer { left:-4vw; right:-4vw }
 }
+/* Continue the very same sheet outside the square render target. */
+body::before {
+  content:""; position:fixed; inset:0; z-index:-1;
+  background:var(--ground) center / var(--side) var(--side);
+}
+:is([data-phase=WORLD_IDLE],[data-phase=LIFTING],[data-phase=WRITING]) body::before { opacity:0 }
+[data-phase=LOWERING] body::before { opacity:calc(1 - var(--lift,1)) }
+#simulation button { min-height:44px }

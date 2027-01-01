@@ -332,7 +332,7 @@ let finishTransition, tap;
 function phase(name){
   if(!genesis)return;
   root.dataset.phase=name;
-  section.style.removeProperty('--lift');
+  root.style.removeProperty('--lift');
   pick.hidden=name!=='WORLD_IDLE';
 }
 function transition(duration,lowering){
@@ -360,7 +360,7 @@ function transition(duration,lowering){
       if(t>=1 || motion.matches)return finish();
       const eased=t*t*(3-2*t);
       const height=lowering?1-eased:eased;
-      section.style.setProperty('--lift',height);
+      root.style.setProperty('--lift',height);
       view.present(height,lowering);
       frame=requestAnimationFrame(animate);
     }
@@ -440,5 +440,8 @@ async function openWorld(){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt();});
   motion.addEventListener('change',()=>{if(motion.matches){finishTransition?.();view.finishReveal();}});
 }
-if(genesis)openWorld();
+if(genesis){
+  root.style.setProperty('--ground',section.style.backgroundImage);
+  openWorld();
+}
 else offerDemo(section);

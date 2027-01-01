@@ -55,7 +55,7 @@ with sync_playwright() as pw:
     page.wait_for_function('document.querySelector("#model").width===960')
     report['renderer']=page.evaluate('''()=>{const gl=document.querySelector('#model').getContext('webgl2'),e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}''')
     # The actual world and draw route over the five minutes. No fake timing.
-    page.locator('section').screenshot(path=out/'start.png');start=page.evaluate('()=>{soak.begin=performance.now();soak.bins=[];return soak.begin;}');report['startMs']=start
+    page.screenshot(path=out/'start.png');start=page.evaluate('()=>{soak.begin=performance.now();soak.bins=[];return soak.begin;}');report['startMs']=start
     wall=time.monotonic()
     def wait_until(s):
         rem=s-(time.monotonic()-wall)
@@ -79,7 +79,7 @@ with sync_playwright() as pw:
     bins=page.evaluate('soak.bins');bins=[0 if x is None else x for x in bins];bins=(bins+[0]*300)[:300]
     first,last=bins[:30],bins[270:300];m1,m2=median(first),median(last)
     report.update(bins=bins,firstMedian=m1,lastMedian=m2,dropPct=(m1-m2)/m1*100 if m1 else None,first30=first,last30=last)
-    page.locator('section').screenshot(path=out/'end.png');save_report();print('SOAK',m1,m2,report['dropPct'],report['wallElapsed'],flush=True)
+    page.screenshot(path=out/'end.png');save_report();print('SOAK',m1,m2,report['dropPct'],report['wallElapsed'],flush=True)
     # Real tab switch; in shell headless both documents stay visible. Also freeze/resume
     # via Chromium lifecycle, explicitly separate from a native tab visibility test.
     before=page.evaluate(SAMPLE);q=c.new_page();q.goto('data:text/html,<h1>Other tab</h1>');q.bring_to_front();hidden=page.evaluate('document.visibilityState');time.sleep(15);page.bring_to_front()
@@ -89,12 +89,12 @@ with sync_playwright() as pw:
     page.wait_for_function('document.visibilityState==="visible"');
     if not args.wood:page.wait_for_function(f'soakWorld.flow.tick>{before["tick"]}',timeout=90000)
     # Real pointer gesture and record if canvas can still render.
-    old=page.evaluate('soak.all');m=page.locator('#model').bounding_box();page.mouse.move(m['x']+m['width']*.45,m['y']+m['height']*.45);page.mouse.down();page.mouse.move(m['x']+m['width']*.50,m['y']+m['height']*.49,steps=4);page.mouse.up();page.wait_for_function(f'soak.all>{old}',timeout=30000);report['afterResume']=page.evaluate(SAMPLE);report['visibilityEvents']=page.evaluate('soak.visibility');page.locator('section').screenshot(path=out/'resumed.png')
+    old=page.evaluate('soak.all');m=page.locator('#model').bounding_box();page.mouse.move(m['x']+m['width']*.45,m['y']+m['height']*.45);page.mouse.down();page.mouse.move(m['x']+m['width']*.50,m['y']+m['height']*.49,steps=4);page.mouse.up();page.wait_for_function(f'soak.all>{old}',timeout=30000);report['afterResume']=page.evaluate(SAMPLE);report['visibilityEvents']=page.evaluate('soak.visibility');page.screenshot(path=out/'resumed.png')
     with page.expect_download(timeout=60000) as dl:page.locator('#save').click()
     dl.value.save_as(out/'saved.png');from PIL import Image
     with Image.open(out/'saved.png') as im:report['savedSize']=im.size;im.verify()
     page.locator('#picture button').click();page.locator('#rewrite').click();page.wait_for_function('soakWorld.flow===null && soakWorld.mountain.length===0 && soakWorld.water.length===0');after=page.evaluate('soak.all');page.wait_for_timeout(1000)
-    report['rewrite']={'worldCleared':page.evaluate('soakWorld.flow===null && soakWorld.rain===null && (!soakWorld.seedlings || !soakWorld.seedlings.length)'), 'noFurtherFrames':page.evaluate('soak.all')==after,'inkCleared':paper.evaluate("c=>!c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(Boolean)")};report['contextLost']=page.evaluate('soak.contextLost');page.locator('section').screenshot(path=out/'rewritten.png')
+    report['rewrite']={'worldCleared':page.evaluate('soakWorld.flow===null && soakWorld.rain===null && (!soakWorld.seedlings || !soakWorld.seedlings.length)'), 'noFurtherFrames':page.evaluate('soak.all')==after,'inkCleared':paper.evaluate("c=>!c.getContext('2d').getImageData(0,0,c.width,c.height).data.some(Boolean)")};report['contextLost']=page.evaluate('soak.contextLost');page.screenshot(path=out/'rewritten.png')
     samples=report['samples'];budget_error=max(abs(x['budget']['rain']-sum(x['budget'][k] for k in ('remaining','outflow','absorbed'))) for x in samples)
     report['gates']={'duration':report['wallElapsed']>=300,'relativeFps':report['dropPct'] is not None and report['dropPct']<=10,'budgetError':budget_error,'waterFinite':all(x['invalid']==0 for x in samples),'woodStable':all(x['plants']==samples[0]['plants'] and x['tick']==samples[0]['tick'] and x['budget']==samples[0]['budget'] for x in samples) if args.wood else None,'nativeTabHiddenObserved':hidden=='hidden','resumeDraw':True,'rewrite':all(report['rewrite'].values()),'noErrors':not report['errors'] and report['contextLost']==0}
     save_report();print('FINAL',report['gates'],flush=True);b.close()
