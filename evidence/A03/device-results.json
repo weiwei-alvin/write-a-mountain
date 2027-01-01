@@ -1,0 +1,65 @@
+{
+  "errors": [],
+  "browser": "158.0.8127.0",
+  "no-preference": {
+    "count": 4,
+    "point": {
+      "x": 0.7999999833507374,
+      "y": 0.2299999900104424,
+      "t": 4360
+    },
+    "hidden": true,
+    "skip": true,
+    "down": {
+      "at": 5913.300000000745,
+      "t": 4360,
+      "type": "touch",
+      "target": "model",
+      "grace": {
+        "deadline": 5368.89999999851,
+        "started": 4368.89999999851
+      }
+    },
+    "grace": {
+      "deadline": 5368.89999999851,
+      "started": 4368.89999999851
+    },
+    "now": 5934.699999999255,
+    "withinProductionGrace": true,
+    "rotation": true,
+    "staleCancelled": true
+  },
+  "reduce": {
+    "count": 4,
+    "point": {
+      "x": 0.7999999833507374,
+      "y": 0.2299999900104424,
+      "t": 3702.39999999851
+    },
+    "hidden": true,
+    "skip": true,
+    "down": {
+      "at": 5613.699999999255,
+      "t": 3702.39999999851,
+      "type": "touch",
+      "target": "model",
+      "grace": {
+        "deadline": 4696.5,
+        "started": 3696.5
+      }
+    },
+    "grace": {
+      "deadline": 4696.5,
+      "started": 3696.5
+    },
+    "now": 5620.699999999255,
+    "withinProductionGrace": true,
+    "rotation": true,
+    "staleCancelled": true
+  },
+  "lifecycle": {
+    "frozenActive": true,
+    "rewrite": true,
+    "nativeHidden": false
+  }
+}

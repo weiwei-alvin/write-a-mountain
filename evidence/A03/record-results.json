@@ -1,0 +1,672 @@
+{
+  "errors": [],
+  "browser": "158.0.8127.0",
+  "cases": {
+    "standard": {
+      "recordedFrames": 61,
+      "screenCaptureSeconds": 18.930565118789673,
+      "clickToContinueSeconds": 5.573008857998502,
+      "revealDraws": 15,
+      "observedRevealMs": 2669.5,
+      "drawObservations": [
+        {
+          "at": 4036,
+          "elapsed": 0,
+          "pose": {
+            "tilt": 0,
+            "yaw": 0,
+            "scale": 0.001,
+            "ink": 1,
+            "focus": 0,
+            "done": false
+          },
+          "width": 960,
+          "index": 98304
+        },
+        {
+          "at": 4107.10000000149,
+          "elapsed": 7.299999997019768,
+          "pose": {
+            "tilt": 0,
+            "yaw": 0,
+            "scale": 0.001,
+            "ink": 1,
+            "focus": 0,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 4819.400000002235,
+          "elapsed": 781.6999999992549,
+          "pose": {
+            "tilt": 0.3060809230731071,
+            "yaw": 0,
+            "scale": 0.5934271946451412,
+            "ink": 0.5850062361270767,
+            "focus": 0,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5013.900000002235,
+          "elapsed": 976.3999999985099,
+          "pose": {
+            "tilt": 0.5117521385534324,
+            "yaw": 0,
+            "scale": 0.8374507801139567,
+            "ink": 0.34433737007585397,
+            "focus": 0.016706341989654826,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5177.900000002235,
+          "elapsed": 1140.5999999977648,
+          "pose": {
+            "tilt": 0.6937868360195688,
+            "yaw": 0,
+            "scale": 0.9708059564644049,
+            "ink": 0.16515358034473127,
+            "focus": 0.08212994855724229,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5343.60000000149,
+          "elapsed": 1306.2999999970198,
+          "pose": {
+            "tilt": 0.8688267919030015,
+            "yaw": 0,
+            "scale": 1,
+            "ink": 0.039585742532820656,
+            "focus": 0.18713321699557783,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5508.10000000149,
+          "elapsed": 1471.0999999977648,
+          "pose": {
+            "tilt": 1.0186752584938237,
+            "yaw": 0,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.31841060647898933,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5685.20000000298,
+          "elapsed": 1648.2999999970198,
+          "pose": {
+            "tilt": 1.13499700903866,
+            "yaw": 0,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.47573574718286826,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5825.70000000298,
+          "elapsed": 1788.7999999970198,
+          "pose": {
+            "tilt": 1.181747533178025,
+            "yaw": -0.0010823975726383754,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.6027983927081417,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5979.900000002235,
+          "elapsed": 1943.2999999970198,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.02304376107130403,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.7353102447093784,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 6129.400000002235,
+          "elapsed": 2092.699999999255,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.06081561447594289,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.8472804938713276,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 6266.900000002235,
+          "elapsed": 2230.39999999851,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.09847134246242137,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.928631707058168,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 6390.5,
+          "elapsed": 2353.89999999851,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.1257953803143798,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.9778675528530563,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 6514.300000000745,
+          "elapsed": 2477.699999999255,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.13926336186082713,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.9994569593753151,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 6705.5,
+          "elapsed": 2500,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.13962634015954636,
+            "scale": 1,
+            "ink": 0,
+            "focus": 1,
+            "done": true
+          },
+          "width": 960,
+          "index": 390150
+        }
+      ],
+      "first": {
+        "at": 4036,
+        "elapsed": 0,
+        "pose": {
+          "tilt": 0,
+          "yaw": 0,
+          "scale": 0.001,
+          "ink": 1,
+          "focus": 0,
+          "done": false
+        },
+        "width": 960,
+        "index": 98304
+      },
+      "final": {
+        "at": 6705.5,
+        "elapsed": 2500,
+        "pose": {
+          "tilt": 1.1868238913561442,
+          "yaw": -0.13962634015954636,
+          "scale": 1,
+          "ink": 0,
+          "focus": 1,
+          "done": true
+        },
+        "width": 960,
+        "index": 390150
+      }
+    },
+    "skewed": {
+      "recordedFrames": 80,
+      "screenCaptureSeconds": 22.450611114501953,
+      "clickToContinueSeconds": 5.071757323999918,
+      "revealDraws": 9,
+      "observedRevealMs": 2827.0,
+      "drawObservations": [
+        {
+          "at": 4273.800000000745,
+          "elapsed": 0,
+          "pose": {
+            "tilt": 0,
+            "yaw": 0,
+            "scale": 0.001,
+            "ink": 1,
+            "focus": 0,
+            "done": false
+          },
+          "width": 960,
+          "index": 98304
+        },
+        {
+          "at": 4336.60000000149,
+          "elapsed": 0.30000000074505806,
+          "pose": {
+            "tilt": 0,
+            "yaw": 0,
+            "scale": 0.001,
+            "ink": 1,
+            "focus": 0,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5235.800000000745,
+          "elapsed": 960,
+          "pose": {
+            "tilt": 0.493696138153881,
+            "yaw": 0,
+            "scale": 0.819629337908955,
+            "ink": 0.36404050925925924,
+            "focus": 0.012740740740740742,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5591.400000002235,
+          "elapsed": 1316.9000000022352,
+          "pose": {
+            "tilt": 0.879359554478403,
+            "yaw": 0,
+            "scale": 1,
+            "ink": 0.03417841470838867,
+            "focus": 0.19489973428820617,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5879.300000000745,
+          "elapsed": 1604.4000000022352,
+          "pose": {
+            "tilt": 1.1115161897139885,
+            "yaw": 0,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.4359748541371981,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 6129.400000002235,
+          "elapsed": 1854.6000000014901,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.0073900500392358875,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.6606934551762911,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 6383,
+          "elapsed": 2108.699999999255,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.06526421805159698,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.8579526779623893,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 6682.800000000745,
+          "elapsed": 2408.300000000745,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.13387487278215895,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.9910773152854471,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 7100.800000000745,
+          "elapsed": 2500,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.13962634015954636,
+            "scale": 1,
+            "ink": 0,
+            "focus": 1,
+            "done": true
+          },
+          "width": 960,
+          "index": 390150
+        }
+      ],
+      "first": {
+        "at": 4273.800000000745,
+        "elapsed": 0,
+        "pose": {
+          "tilt": 0,
+          "yaw": 0,
+          "scale": 0.001,
+          "ink": 1,
+          "focus": 0,
+          "done": false
+        },
+        "width": 960,
+        "index": 98304
+      },
+      "final": {
+        "at": 7100.800000000745,
+        "elapsed": 2500,
+        "pose": {
+          "tilt": 1.1868238913561442,
+          "yaw": -0.13962634015954636,
+          "scale": 1,
+          "ink": 0,
+          "focus": 1,
+          "done": true
+        },
+        "width": 960,
+        "index": 390150
+      }
+    },
+    "left": {
+      "recordedFrames": 55,
+      "screenCaptureSeconds": 16.31750798225403,
+      "clickToContinueSeconds": 4.838141585001722,
+      "revealDraws": 9,
+      "observedRevealMs": 2710.300000000745,
+      "drawObservations": [
+        {
+          "at": 3659.199999999255,
+          "elapsed": 0,
+          "pose": {
+            "tilt": 0,
+            "yaw": 0,
+            "scale": 0.001,
+            "ink": 1,
+            "focus": 0,
+            "done": false
+          },
+          "width": 960,
+          "index": 98304
+        },
+        {
+          "at": 3706.5,
+          "elapsed": 0.19999999925494194,
+          "pose": {
+            "tilt": 0,
+            "yaw": 0,
+            "scale": 0.001,
+            "ink": 1,
+            "focus": 0,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 4717,
+          "elapsed": 1055.5,
+          "pose": {
+            "tilt": 0.5995314099529235,
+            "yaw": 0,
+            "scale": 0.9129725110753255,
+            "ink": 0.25316934765625,
+            "focus": 0.0426709196093163,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5065.60000000149,
+          "elapsed": 1405.800000000745,
+          "pose": {
+            "tilt": 0.9631898674668606,
+            "yaw": 0,
+            "scale": 1,
+            "ink": 0.003970140175793779,
+            "focus": 0.2639583973684434,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5521,
+          "elapsed": 1859.5,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.008059752881005132,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.6649310788880541,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5821.800000000745,
+          "elapsed": 2161.60000000149,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.0800013650329168,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.8910663399197415,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 5997.60000000149,
+          "elapsed": 2331.800000000745,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.1217084566139723,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.9709437148648166,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 6136.5,
+          "elapsed": 2476.699999999255,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.13923043719701056,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.9994074058878216,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 6369.5,
+          "elapsed": 2500,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.13962634015954636,
+            "scale": 1,
+            "ink": 0,
+            "focus": 1,
+            "done": true
+          },
+          "width": 960,
+          "index": 390150
+        }
+      ],
+      "first": {
+        "at": 3659.199999999255,
+        "elapsed": 0,
+        "pose": {
+          "tilt": 0,
+          "yaw": 0,
+          "scale": 0.001,
+          "ink": 1,
+          "focus": 0,
+          "done": false
+        },
+        "width": 960,
+        "index": 98304
+      },
+      "final": {
+        "at": 6369.5,
+        "elapsed": 2500,
+        "pose": {
+          "tilt": 1.1868238913561442,
+          "yaw": -0.13962634015954636,
+          "scale": 1,
+          "ink": 0,
+          "focus": 1,
+          "done": true
+        },
+        "width": 960,
+        "index": 390150
+      }
+    },
+    "free": {
+      "recordedFrames": 77,
+      "screenCaptureSeconds": 25.525121212005615,
+      "clickToContinueSeconds": 5.869810449999932,
+      "revealDraws": 4,
+      "observedRevealMs": 2539.699999999255,
+      "drawObservations": [
+        {
+          "at": 6623.300000000745,
+          "elapsed": 0,
+          "pose": {
+            "tilt": 0,
+            "yaw": 0,
+            "scale": 0.001,
+            "ink": 1,
+            "focus": 0,
+            "done": false
+          },
+          "width": 960,
+          "index": 98304
+        },
+        {
+          "at": 6778.39999999851,
+          "elapsed": 2.5,
+          "pose": {
+            "tilt": 0,
+            "yaw": 0,
+            "scale": 0.001,
+            "ink": 1,
+            "focus": 0,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 8715.699999999255,
+          "elapsed": 2090.099999997765,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.060095389316746316,
+            "scale": 1,
+            "ink": 0,
+            "focus": 0.8455189949280536,
+            "done": false
+          },
+          "width": 480,
+          "index": 98304
+        },
+        {
+          "at": 9163,
+          "elapsed": 2500,
+          "pose": {
+            "tilt": 1.1868238913561442,
+            "yaw": -0.13962634015954636,
+            "scale": 1,
+            "ink": 0,
+            "focus": 1,
+            "done": true
+          },
+          "width": 960,
+          "index": 390150
+        }
+      ],
+      "first": {
+        "at": 6623.300000000745,
+        "elapsed": 0,
+        "pose": {
+          "tilt": 0,
+          "yaw": 0,
+          "scale": 0.001,
+          "ink": 1,
+          "focus": 0,
+          "done": false
+        },
+        "width": 960,
+        "index": 98304
+      },
+      "final": {
+        "at": 9163,
+        "elapsed": 2500,
+        "pose": {
+          "tilt": 1.1868238913561442,
+          "yaw": -0.13962634015954636,
+          "scale": 1,
+          "ink": 0,
+          "focus": 1,
+          "done": true
+        },
+        "width": 960,
+        "index": 390150
+      }
+    }
+  }
+}

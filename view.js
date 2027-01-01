@@ -5,8 +5,9 @@ import { createLake } from './lake.js';
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
 import { fallTicks } from './rain.mjs';
 import { size, width } from './terrain.mjs';
+import {prepareCinematic,cinematicPose,frameFor,END_MS} from './cinematic.mjs';
 
-export function createView(canvas) {
+export function createView(canvas,resumePaper=null) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
   renderer.setSize(960, 960, false);
   renderer.setClearColor(0xfffef9);
@@ -14,6 +15,20 @@ export function createView(canvas) {
   const scene = new THREE.Scene();
   const geometry = new THREE.PlaneGeometry(width, width, size-1, size-1);
   geometry.rotateX(-Math.PI/2);
+  // Moving preview uses only real vertices at every other grid coordinate.
+  // Physics and all full-resolution normals/height samples are untouched.
+  // Restore the identical full index at the final frame or any cancellation.
+  const fullIndex=geometry.index;
+  const coarseIndices=[];
+  const last=size-1;
+  for(let row=0;row<last;row+=2)for(let col=0;col<last;col+=2){
+    const r=Math.min(last,row+2),c=Math.min(last,col+2);
+    const a=row*size+col,b=r*size+col,d=row*size+c,e=r*size+c;
+    coarseIndices.push(a,b,d,b,e,d);
+  }
+  const motionIndex=new THREE.Uint16BufferAttribute(coarseIndices,1);
+  function detail(moving){const index=moving?motionIndex:fullIndex;if(geometry.index!==index)geometry.setIndex(index);}
+
   const mesh = new THREE.Mesh(geometry, inkMaterial(scene));
   scene.add(mesh);
 
@@ -24,6 +39,8 @@ export function createView(canvas) {
   const paper=scene.background;
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   let yaw, tilt, drag, frame;
+  let focusPlan=null,focusBlend=0,revealFinish=null;
+  const right=new THREE.Vector3(),up=new THREE.Vector3();
   let forestMode=false, growingUntil=0, pendingDrag=0;
   // The detailed meshes stay intact for the final frame and saved pictures.
   function moving(active) {
@@ -68,20 +85,27 @@ export function createView(canvas) {
     lower();
   }
   function draw() {
-    // The first view matches the paper exactly. Fit the corners during orbit.
-    const extent = width/2 * (Math.abs(Math.cos(yaw)) + Math.abs(Math.sin(yaw)));
-    const half = Math.max(extent, extent*Math.cos(tilt) + Math.sin(tilt));
-    camera.zoom = 1/half;
+    const fitted=frameFor(focusPlan,{yaw,tilt,scale:mesh.scale.y,focus:focusBlend});
+    camera.zoom = 1/fitted.half;
     camera.updateProjectionMatrix();
     camera.rotation.order = 'YXZ';
     camera.rotation.set(tilt-Math.PI/2, yaw, 0);
     camera.position.set(0,0,5).applyQuaternion(camera.quaternion);
+    if(focusBlend){
+      right.set(1,0,0).applyQuaternion(camera.quaternion);
+      up.set(0,1,0).applyQuaternion(camera.quaternion);
+      camera.position.addScaledVector(right,fitted.targetX).addScaledVector(up,fitted.targetY);
+    }
     forest.update(performance.now()/1000+(reducedMotion.matches?3:0),canvas.width*camera.zoom/2);
     renderer.render(scene,camera);
   }
 
   canvas.onpointerdown = e => {
     if (drag || e.button !== 0) return;
+    if(resumePaper?.(e))return;
+    // The model is only the pointer target after the paper correction grace.
+    // A drag then settles at exactly the terminal frame before taking control.
+    if(revealFinish)finishReveal();
     if (forestMode) {cancelAnimationFrame(frame);finishGrowth();}
     canvas.setPointerCapture(e.pointerId);
     drag = {id:e.pointerId, x:e.clientX, y:e.clientY, yaw, tilt};
@@ -127,6 +151,10 @@ export function createView(canvas) {
     clearRain();
     lake.mesh.visible = false;
     cancelAnimationFrame(frame);
+    revealFinish=null;
+    mesh.material.releaseOriginalInk();
+    detail(false);
+    mesh.scale.y=1;
     drag = null;
   }
   function setTerrain(field) {
@@ -137,28 +165,46 @@ export function createView(canvas) {
     geometry.computeVertexNormals();
     geometry.computeBoundingSphere();
   }
-  function show(field, onComplete) {
+  function show(field,onComplete,originalInk=null,instant=false) {
     stop();
     setTerrain(field);
-    yaw = tilt = 0;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const endTilt = THREE.MathUtils.degToRad(80);
+    focusPlan=prepareCinematic(field);
+    focusBlend=0;
+    mesh.material.useOriginalInk(originalInk);
     let start;
-    function descend() {
-      const elapsed = start === undefined ? 0 : performance.now() - start;
-      const t = reduced.matches ? 1 : Math.min(1, elapsed / 3000);
-      // Render fewer pixels while moving. Keep the final projection at full resolution.
-      const pixels = t < 1 ? 480 : 960;
-      if (canvas.width !== pixels) renderer.setSize(pixels, pixels, false);
-      tilt = endTilt * t * t * (3 - 2 * t);
-      mesh.scale.y = Math.max(.001, 1 - (1 - Math.min(1, 6*t)) ** 3);
+    const reduced=reducedMotion;
+    function apply(elapsed,forceFinal=false){
+      const pose=cinematicPose(focusPlan,elapsed,forceFinal||reduced.matches);
+      yaw=pose.yaw;tilt=pose.tilt;focusBlend=pose.focus;mesh.scale.y=pose.scale;
+      detail(!pose.done);
+      mesh.material.uniforms.inkBlend.value=originalInk?pose.ink:0;
+      // The matched opening is sharp; reduced moving render target; final 960.
+      const pixels=pose.done||elapsed===0?960:480;
+      if(canvas.width!==pixels)renderer.setSize(pixels,pixels,false);
       draw();
-      start ??= performance.now();
-      // Give the final mountain frame a paint before exposing the caption.
-      frame = requestAnimationFrame(t < 1 ? descend : onComplete);
+      return pose;
+    }
+    function finish(){
+      if(revealFinish!==finish)return false;
+      cancelAnimationFrame(frame);
+      revealFinish=null;
+      apply(END_MS,true);
+      mesh.material.releaseOriginalInk();
+      onComplete?.();
+      return true;
+    }
+    revealFinish=finish;
+    function descend(){
+      if(revealFinish!==finish)return;
+      const elapsed=start===undefined?0:performance.now()-start;
+      if(instant||reduced.matches||elapsed>=END_MS){finish();return;}
+      apply(elapsed);
+      start??=performance.now();
+      frame=requestAnimationFrame(descend);
     }
     descend();
   }
+  function finishReveal(){return revealFinish?.()??false;}
   function overhead(onComplete, woodWorld) {
     moving(false);
     const keepLake = lake.mesh.visible;
@@ -167,6 +213,7 @@ export function createView(canvas) {
     const start = performance.now();
     const initialTilt = tilt;
     const initialYaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    const initialFocus=focusBlend;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     function ascend() {
       const t = reduced.matches ? 1 : Math.min(1, (performance.now()-start)/1000);
@@ -174,9 +221,11 @@ export function createView(canvas) {
       moving(t<1);
       yaw = initialYaw * remaining;
       tilt = initialTilt * remaining;
+      focusBlend = initialFocus * remaining;
       draw();
       if (t < 1) frame = requestAnimationFrame(ascend);
       else {
+        focusBlend=0;focusPlan=null;
         if (woodWorld) orbit.prepare(renderer,woodWorld.heights,woodWorld.flow.depth);
         onComplete();
         finishGrowth();
@@ -193,6 +242,7 @@ export function createView(canvas) {
     orbit.reset();
     stop();
     yaw = tilt = 0;
+    focusPlan=null;focusBlend=0;
     mesh.scale.y = 1;
     const position = geometry.attributes.position;
     for (let i = 0; i < position.count; i++) position.setY(i, 0);
@@ -201,6 +251,7 @@ export function createView(canvas) {
   }
   function rainfall(rain, heights, advanceFlow, onComplete) {
     stop();
+    focusPlan=null;focusBlend=0;
     renderer.setSize(480, 480, false);
     const lines = new THREE.BufferGeometry();
     const points = new THREE.BufferAttribute(new Float32Array(rain.drops.length*6),3);
@@ -255,6 +306,7 @@ export function createView(canvas) {
   function capture(ctx, field) {
     if (field) {
       setTerrain(field);
+      focusPlan=null;focusBlend=0;
       yaw = 0;
       tilt = THREE.MathUtils.degToRad(80);
     }
@@ -262,5 +314,5 @@ export function createView(canvas) {
     draw();
     ctx.drawImage(canvas, 0, 0,ctx.canvas.width,ctx.canvas.height);
   }
-  return {show, stop, overhead, reset, rainfall, capture, plant, look};
+  return {show, stop, overhead, reset, rainfall, capture, plant, look, finishReveal};
 }

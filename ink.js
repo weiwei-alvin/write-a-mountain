@@ -103,6 +103,7 @@ activate(rewrite, clearPaper);
 
 const model = document.querySelector('#model');
 const raise = document.querySelector('#raise');
+const skip = document.querySelector('#skip');
 const next = document.querySelector('#continue');
 const guide = document.querySelector('section span');
 const section = document.querySelector('section');
@@ -112,9 +113,9 @@ const title = document.querySelector('h1');
 const writingTitle = title.innerHTML;
 const finishHint = document.querySelector('#finishHint');
 const orbitHint = document.querySelector('#orbitHint');
-let view, idleTimer, graceTimer;
+let view, idleTimer, graceTimer, graceFrame=0;
 const clearPicture = installSave(world, () => model.hidden ? null : view);
-let revision = 0;
+let revision = 0, activeReveal=null,lateGraceAllowed=false;
 let writeUntil = Infinity;
 
 function paintWood() {
@@ -134,8 +135,9 @@ function hideTerrain() {
   finishHint.hidden = true;
   maps.invalidate();
   revision++;
+  activeReveal=null;lateGraceAllowed=false;skip.hidden=true;
   clearTimeout(idleTimer);
-  clearTimeout(graceTimer);
+  clearTimeout(graceTimer);cancelAnimationFrame(graceFrame);graceFrame=0;
   writeUntil = Infinity;
   view?.stop();
   model.hidden = true;
@@ -151,6 +153,7 @@ function hideTerrain() {
 }
 
 function enableOrbit() {
+  activeReveal=null;skip.hidden=true;clearTimeout(graceTimer);cancelAnimationFrame(graceFrame);graceFrame=0;
   paper.hidden = true;
   model.classList.add('orbit');
   title.textContent = strokes.length ? 'shān · mountain' : '';
@@ -159,33 +162,66 @@ function enableOrbit() {
 }
 
 async function reveal(automatic) {
-  if (pointer !== null || world.current !== world.mountain) return;
+  if (pointer !== null || world.current !== world.mountain || activeReveal) return;
   clearTimeout(idleTimer);
   finishHint.hidden = true;
   const current = ++revision;
-  raise.hidden = true;
+  const state={ready:false,finished:false,skipRequested:false};
+  activeReveal=state;
+  raise.hidden = true; skip.hidden=false;
   title.textContent = 'Still writing?';
   try {
     const [{createView}] = await Promise.all([
       import('./view.js'),
       automatic ? new Promise(resolve => setTimeout(resolve, 300)) : null
     ]);
-    if (current !== revision) return;
-    view ??= createView(model);
-    model.hidden = false;
-    let finished = false;
+    if (current !== revision || activeReveal!==state) return;
+    view ??= createView(model,event=>{
+      // A slow render may deliver a pointerdown *after* the timer although
+      // the actual event occurred within the correction interval. Honour
+      // the original timestamp and route the SAME event to the paper.
+      if(lateGraceAllowed && world.current===world.mountain && event.timeStamp<=writeUntil){
+        paper.onpointerdown(event);
+        if(pointer===event.pointerId)return true;
+      }
+      lateGraceAllowed=false;return false;
+    });
     const heights = world.raise();
     maps.raised();
+    // The paper stays the actual pointer target during the existing grace
+    // period. The Skip button is in the header, not a canvas overlay.
     view.show(heights, () => {
-      finished = true;
-      if (performance.now() >= writeUntil) enableOrbit();
+      if(current!==revision||activeReveal!==state)return;
+      state.finished = true;
+      if(state.ready && (state.skipRequested || performance.now()>=writeUntil))enableOrbit();
+    },paper,state.skipRequested);
+    model.hidden = false;
+    state.ready=true;lateGraceAllowed=!state.skipRequested;
+    // Grace begins only after the first rendered frame has a paint opportunity.
+    // Before that opportunity, the actual writing surface is still the target.
+    writeUntil = state.skipRequested?performance.now():Infinity;
+    if(state.skipRequested){
+      if(!state.finished)view.finishReveal();
+      if(activeReveal===state&&state.finished)enableOrbit();
+      return;
+    }
+    graceFrame=requestAnimationFrame(()=>{
+      graceFrame=0;
+      if(activeReveal!==state||current!==revision)return;
+      writeUntil=performance.now()+1000;
+      graceTimer=setTimeout(()=>{
+        if(activeReveal!==state||current!==revision)return;
+        if(state.finished)enableOrbit();
+        else {
+          // Once the correction window expires, drag the 3D terrain to
+          // take over immediately instead of waiting for the cinema.
+          paper.hidden=true;
+          model.classList.add('orbit');
+          orbitHint.hidden=false;
+          title.textContent='';
+        }
+      },1000);
     });
-    // Start the grace period only once the first frame has been rendered.
-    writeUntil = performance.now() + 1000;
-    graceTimer = setTimeout(() => {
-      if (finished) enableOrbit();
-      else title.textContent = '';
-    }, 1000);
   } catch (error) {
     if (current !== revision) return;
     hideTerrain();
@@ -195,9 +231,18 @@ async function reveal(automatic) {
 }
 
 activate(raise, () => reveal(false));
-
+activate(skip, () => {
+  const state=activeReveal;
+  if(!state||pointer!==null)return;
+  state.skipRequested=true;lateGraceAllowed=false;
+  if(!state.ready)return;
+  clearTimeout(graceTimer);cancelAnimationFrame(graceFrame);graceFrame=0;writeUntil=performance.now();
+  if(!state.finished)view?.finishReveal();
+  if(activeReveal===state&&state.finished)enableOrbit();
+});
 activate(next, () => {
   if (next.hidden || pointer!==null) return;
+  lateGraceAllowed=false;
   if (world.current === world.wood) {
     maps.close();
     if (!paper.hidden) {

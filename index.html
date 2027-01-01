@@ -20,7 +20,7 @@
   canvas { width: 100%; position: relative; touch-action: none; cursor: crosshair }
   header { gap: 8px }
   h1 { margin-right: auto; font-size: min(6vw,1.6rem) }
-  #raise, #continue { background: #333; color: white }
+  #raise, #continue, #skip { background: #333; color: white }
   #demo { position: absolute; inset: 0; z-index: 2; pointer-events: none;
     background: inherit }
   #demo p { position: absolute; bottom: 4%; width: 100%; margin: 0;
@@ -76,7 +76,7 @@
 
 </style>
 <main>
-  <header><h1 aria-live="polite">Write <b lang="zh-Hant">山</b>.</h1><button id="raise">Raise</button><button id="continue" hidden>Continue</button><button id="rewrite">Rewrite</button></header>
+  <header><h1 aria-live="polite">Write <b lang="zh-Hant">山</b>.</h1><button id="raise">Raise</button><button id="skip" aria-label="Skip reveal" hidden>Skip</button><button id="continue" hidden>Continue</button><button id="rewrite">Rewrite</button></header>
   <section aria-label="Writing paper">
     <span aria-hidden="true" lang="zh-Hant">山</span>
     <canvas width="1440" height="1440" aria-label="Draw with a mouse, pen or finger"></canvas>
