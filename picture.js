@@ -69,18 +69,21 @@ export function installSave(world, currentView) {
         const frame = document.createElement('canvas');
         frame.width = frame.height = live ? document.querySelector('#model').width : 960;
         (live ?? preview).capture(frame.getContext('2d'),live ? null : terrain(mountain));
-        ctx.drawImage(frame,0,390,1080,1080);
+        // Mount the live square as an inset print. No cropping, filters, or scene changes.
+        ctx.drawImage(frame,48,390,984,984);
       }
       drawInk(ctx,mountain,water.length ? 332 : 540);
       if (water.length) drawInk(ctx,water,748);
-      ctx.fillStyle = '#766c5545';
-      ctx.fillRect(64,1470,952,2);
-      ctx.fillStyle = '#202b2b';
-      ctx.font = '42px Georgia, serif';
-      ctx.fillText('Write a Mountain',64,1542);
-      ctx.textAlign = 'right';
-      ctx.font = '24px sans-serif';
-      ctx.fillText(address,1016,1538,560);
+      // Gallery-style colophon: quiet breathing room, a single vermilion accent,
+      // and a legible address on its own line. The player's ink stays untouched.
+      ctx.fillStyle = '#a44232';
+      ctx.fillRect(64, 1431, 5, 91);
+      ctx.fillStyle = '#242927';
+      ctx.font = '46px Georgia, serif';
+      ctx.fillText('Write a Mountain', 85, 1472);
+      ctx.fillStyle = '#536058';
+      ctx.font = '24px system-ui, sans-serif';
+      ctx.fillText(address, 85, 1517, 920);
       const url = canvas.toDataURL('image/png');
       if (id !== revision) return;
       if (!dialog.open || !url.startsWith('data:image/png')) throw Error('PNG export failed');
