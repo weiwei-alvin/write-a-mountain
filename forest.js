@@ -1,7 +1,6 @@
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
 import {size,width} from './terrain.mjs';
-import {soilCapacity} from './flow.mjs';
-import {maxDepth} from './seedlings.mjs';
+import {treeRandom,treeStyle} from './forest-style.mjs';
 
 // A pair of batches for the entire grove. Positions are rooted in the original
 // height field, so nearer ridges can occlude individual branches and ink dots.
@@ -48,8 +47,9 @@ export function createForest(scene) {
           vec2 q=gl_PointCoord*2.-1.;
           q.y=(q.y+.25*q.x)*1.48;
           float r=dot(q,q);
-          if(r>1.)discard;
-          ink*=.84+.36*r;
+          float edge=1.+.12*sin(6.*q.x+4.*q.y)*sin(5.*q.y-2.*q.x);
+          if(r>edge)discard;
+          ink*=.81+.40*r;
           #endif
           gl_FragColor=vec4(ink,1.);
           #include <colorspace_fragment>
@@ -65,24 +65,14 @@ export function createForest(scene) {
   function plant(world,now) {
     clear();
     const wood=[],leaves=[],lines=[],dots=[];
-    const {absorbed,depth}=world.flow;
     for (const i of world.seedlings) {
       const x=i%size,z=Math.floor(i/size);
       const base=[(x/(size-1)-.5)*width,world.heights[i],(z/(size-1)-.5)*width];
-      let seed=Math.imul(i+1,2654435761);
-      const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-      const delay=.38*rnd();
+      const style=treeStyle(i,base[1],world.flow);
+      const {height:h,lean,bend,tone,spread,angle,count,wet,form,delay}=style;
+      const rnd=treeRandom(i^0x5a31);
       if (!born.has(i)) born.set(i,now+delay);
       const birth=born.get(i);
-      let shore=0;
-      for(let row=Math.max(0,z-6);row<=Math.min(size-1,z+6);row++)
-        for(let col=Math.max(0,x-6);col<=Math.min(size-1,x+6);col++)
-          if(depth[row*size+col]>=maxDepth) shore=Math.max(shore,1-Math.hypot(x-col,z-row)/7);
-      const wet=.58*absorbed[i]/soilCapacity+.42*shore;
-      const exposure=Math.min(1,Math.max(0,base[1]+.1*base[2])/.68);
-      const h=(.066+.086*rnd()+.031*wet)*(1-.43*exposure);
-      const lean=(rnd()-.5)*.42, bend=(rnd()-.5)*.34;
-      const tone=(.7+.55*rnd())*(1-.58*wet);
       const trunk=t=>[base[0]+h*t*(lean+.049*Math.sin(7*t)),base[1]+h*t,base[2]+h*t*bend];
       function branch(a,b,r) {
         // Dragging uses the centreline of the same branch.
@@ -96,15 +86,13 @@ export function createForest(scene) {
           }
         }
       }
-      const count=6+Math.floor(rnd()*4+wet*3);
-      const angle=rnd()*Math.PI*2;
-      const spread=.19+.19*rnd();
       for(let j=0;j<count;j++) {
         branch(trunk(j/count),trunk((j+1)/count),.0029*(1-.7*j/count));
         const t=j/count, a=angle+j*2.4;
-        const reach=h*spread*(1-.63*t)*(.62+.58*rnd());
+        const crown=form===0 ? 1-.72*t : form===1 ? .58+.55*Math.sin(Math.PI*t) : .65+.45*Math.sin(Math.PI*t*.8);
+        const reach=h*spread*crown*(.65+.60*rnd());
         const ax=reach*Math.cos(a),az=reach*Math.sin(a);
-        const start=trunk(.22+.69*t);
+        const start=trunk((form===1?.34:.20)+(form===1?.57:.72)*t);
         const elbow=[start[0]+ax*.54,start[1]+h*.069,start[2]+az*.54];
         const tip=[start[0]+ax,start[1]+h*(.11+.08*rnd()),start[2]+az];
         branch(start,elbow,.00155);
@@ -114,8 +102,8 @@ export function createForest(scene) {
           const dx=rnd()-.5,dz=rnd()-.5;
           const py=(rnd()-.39)*.14;
           const light=tone*(.48+1.12*rnd())*(.78+.48*t+py);
-          leaves.push(tip[0]+dx*h*.25,tip[1]+py*h,tip[2]+dz*h*.25,
-            ...base,.067*light,.132*light,.062*light,birth,h*(.037+.099*rnd()));
+          leaves.push(tip[0]+dx*h*(.22+.13*wet),tip[1]+py*h,tip[2]+dz*h*(.22+.13*wet),
+            ...base,.080*light,.130*light,.064*light,birth,h*(.041+.101*rnd()));
         }
       }
     }
