@@ -1,6 +1,6 @@
 import * as T from './vendor/three-0.170.0/build/three.module.min.js';
 import {width} from './terrain.mjs';
-import {makeHands} from './hands.js';
+import {writingBrush} from './writing-brush.js';
 
 const V=(...v)=>new T.Vector3(...v);
 const ease=(x,a=0,b=1)=>T.MathUtils.smoothstep(x,a,b);
@@ -28,12 +28,13 @@ export function props(scene,renderer,sheet,source,mesh){
         float d=length(cameraPosition.xz/unit-pos);
         float farLight=smoothstep(1.,42.,d);
         vec3 fibre=texture2D(paper,fract(pos*vec2(.21,-.21))).rgb;
-        vec3 c=mix(vec3(.76,.687,.535),vec3(1.,.962,.853),farLight);
+        vec3 c=mix(vec3(.747,.634,.508),vec3(.948,.864,.744),farLight);
         c+=(fibre-vec3(.85,.80,.70))*.55*(1.-farLight);
         c=mix(c,fibre,merge*(1.-smoothstep(1.1,5.,length(pos))));
-        vec2 q=abs(pos-vec2(.045,.064))-1.3;
-        float shadow=1.-smoothstep(-.01,.105,max(q.x,q.y));
-        float brush=1.-smoothstep(.02,.12,length(pos-vec2(1.53,.99)-vec2(.17,-.985)*clamp(dot(pos-vec2(1.53,.99),vec2(.17,-.985)),0.,1.74)));
+        float separation=1.-contact;
+        vec2 q=abs(pos-vec2(.028,.044)-separation*vec2(.12,.13))-1.3;
+        float shadow=1.-smoothstep(-.018-.32*separation,.085+.58*separation,max(q.x,q.y));
+        float brush=1.-smoothstep(.02,.12,length(pos-vec2(1.89,1.02)-vec2(-.22,-.976)*clamp(dot(pos-vec2(1.89,1.02),vec2(-.22,-.976)),0.,1.74)));
         c*=1.-contact*(shadow*.32+pen*brush*.22);
         gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
@@ -56,10 +57,27 @@ export function props(scene,renderer,sheet,source,mesh){
   const marks=new T.Mesh(geometry,new T.MeshBasicMaterial({map:art,transparent:true,depthWrite:false}));
   marks.position.z=.0004;
   marks.renderOrder=2;
-  page.add(paper,marks);
-  const hands=makeHands(page);
+  // A narrow irregular fibre fringe outside the writable square. The
+  // four UV corners and every ink sample stay on the original plane.
+  const rim=[],triangles=[];
+  for(let side=0;side<4;side++){
+    const c=Math.cos(side*Math.PI/2),s=Math.sin(side*Math.PI/2);
+    for(let i=0;i<=144;i++){
+      const k=rim.length/3;
+      const u=width*(i/144-.5);
+      const deckle=.006+.004*Math.sin(42*i+side)+.004*Math.sin(i*.53);
+      for(const v of [1.298,1.306+deckle])rim.push(c*u-s*v,s*u+c*v,-.0005);
+      if(i)triangles.push(k-2,k,k-1,k,k+1,k-1);
+    }
+  }
+  const border=new T.BufferGeometry();
+  border.setAttribute('position',new T.Float32BufferAttribute(rim,3));
+  border.setIndex(triangles);
+  const edge=new T.Mesh(border,new T.MeshBasicMaterial({color:0xe1ccb0,transparent:true}));
+  page.add(edge,paper,marks);
+  const brush=writingBrush(page);
   const tip=V(1.02,-.49,.065);
-  const sky=new T.Color(0xfffcf1);
+  const sky=new T.Color(0xf9efe1);
   let last=()=>{},pending=0,dirty=false;
   function projection(fov,budget){
     const w=innerWidth,h=innerHeight,s=Math.min(1,budget/Math.max(w,h));
@@ -89,9 +107,9 @@ export function props(scene,renderer,sheet,source,mesh){
     camera.rotation.set(-pitch,0,0,'YXZ');
     camera.updateMatrixWorld();
     const reach=2.78/Math.min(1,camera.aspect*1.03);
-    const handHeight=eye-Math.sin(.215)*reach;
-    const handZ=distance-Math.cos(.215)*reach;
-    page.position.set(0,mix(.005,handHeight,lift),mix(0,handZ,lift));
+    const heldY=eye-Math.sin(.215)*reach;
+    const heldZ=distance-Math.cos(.215)*reach;
+    page.position.set(0,mix(.005,heldY,lift),mix(0,heldZ,lift));
     if(release){
       page.position.z-=.39*Math.sin(Math.PI*lift);
       page.position.x=.10*Math.sin(Math.PI*lift);
@@ -100,9 +118,11 @@ export function props(scene,renderer,sheet,source,mesh){
     page.quaternion.slerpQuaternions(flat,rotation,lift);
     const fade=release?ease(t,.79,1):0;
     paper.material.opacity=1-fade;
-    ground.material.uniforms.contact.value=(1-ease(lift,0,.12))*(1-fade);
+    paper.material.color.setRGB(1,.935+.03*lift,.835+.055*lift);
+    edge.material.opacity=1-fade;
+    ground.material.uniforms.contact.value=(1-ease(lift,0,.38))*(1-fade);
     ground.material.uniforms.merge.value=fade;
-    hands.pose(release?1-ease(t,0,.29):ease(t,.33,.75),release,tip,release?1-ease(t,0,.29):ease(t,.06,.35));
+    brush(release?1-ease(t,0,.29):ease(t,.33,.75),release,tip);
     if(dirty){art.needsUpdate=true;dirty=false;}
     renderer.render(scene,camera);
   }
