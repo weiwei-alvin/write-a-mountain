@@ -85,7 +85,12 @@ export function createView(canvas,resumePaper=null) {
     }
     lower();
   }
+  let firstPerson=false, currentPose, returning=0;
   function draw() {
+    if(firstPerson){
+      stage.terrain(currentPose,focusPlan,tilt,yaw,returning);
+      return;
+    }
     const fitted=frameFor(focusPlan,{yaw,tilt,scale:mesh.scale.y,focus:focusBlend});
     camera.zoom = 1/fitted.half;
     camera.updateProjectionMatrix();
@@ -147,19 +152,21 @@ export function createView(canvas,resumePaper=null) {
   }
 
   let stage;
-  function present(lift,lowering=false) {
-    stage ??= props(scene,camera,renderer,paper);
+  function present(t,release=false,source) {
+    stage ??= props(scene,renderer,paper,source,mesh);
+    firstPerson=false;
     mesh.visible=false;
-    scene.background=null;
-    renderer.setClearAlpha(0);
-    stage.render(lift,lowering);
+    stage.present(t,release);
   }
-  function dismiss() {
+  function resize(){
+    if(firstPerson)draw();
+    else if(stage&&!mesh.visible)stage.refresh();
+  }
+  function dismiss(){
     if(!stage)return;
-    stage.dispose();
-    stage=null;
-    scene.background=paper;
-    renderer.setClearAlpha(1);
+    firstPerson=false;
+    returning=0;
+    stage.hide();
     mesh.visible=true;
   }
   function releaseDrag(){
@@ -190,6 +197,7 @@ export function createView(canvas,resumePaper=null) {
   }
   function show(field,onComplete,originalInk=null,instant=false) {
     stop();
+    firstPerson=!!stage;
     setTerrain(field);
     focusPlan=prepareCinematic(field);
     focusBlend=0;
@@ -198,12 +206,13 @@ export function createView(canvas,resumePaper=null) {
     const reduced=reducedMotion;
     function apply(elapsed,forceFinal=false){
       const pose=cinematicPose(focusPlan,elapsed,forceFinal||reduced.matches);
+      currentPose=pose;
       yaw=pose.yaw;tilt=pose.tilt;focusBlend=pose.focus;mesh.scale.y=pose.scale;
       detail(!pose.done);
       mesh.material.uniforms.inkBlend.value=originalInk?pose.ink:0;
       // The matched opening is sharp; reduced moving render target; final 960.
       const pixels=pose.done||elapsed===0?960:480;
-      if(canvas.width!==pixels)renderer.setSize(pixels,pixels,false);
+      if(!firstPerson&&canvas.width!==pixels)renderer.setSize(pixels,pixels,false);
       draw();
       return pose;
     }
@@ -230,8 +239,10 @@ export function createView(canvas,resumePaper=null) {
   function finishReveal(){return revealFinish?.()??false;}
   function overhead(onComplete, woodWorld) {
     moving(false);
+    const fromEye=firstPerson;
     const keepLake = lake.mesh.visible;
     stop();
+    firstPerson=fromEye;
     lake.mesh.visible = keepLake;
     const start = performance.now();
     const initialTilt = tilt;
@@ -243,7 +254,15 @@ export function createView(canvas,resumePaper=null) {
       const remaining = 1 - t*t*(3 - 2*t);
       moving(t<1);
       yaw = initialYaw * remaining;
-      tilt = initialTilt * remaining;
+      if(fromEye){
+        returning=1-remaining;
+        if(t===1){
+          dismiss();
+          renderer.setSize(960,960,false);
+          canvas.classList.remove('immersive');
+        }
+      }
+      tilt = initialTilt * (fromEye && t<1?1:remaining);
       focusBlend = initialFocus * remaining;
       draw();
       if (t < 1) frame = requestAnimationFrame(ascend);
@@ -335,7 +354,12 @@ export function createView(canvas,resumePaper=null) {
     }
     moving(false);
     draw();
-    ctx.drawImage(canvas, 0, 0,ctx.canvas.width,ctx.canvas.height);
+    const side=Math.max(canvas.width,canvas.height);
+    const factor=ctx.canvas.width/side;
+    if(canvas.width!==canvas.height)ctx.drawImage(paper.image,0,0,ctx.canvas.width,ctx.canvas.height);
+    ctx.drawImage(canvas,(side-canvas.width)*factor/2,(side-canvas.height)*factor/2,
+      canvas.width*factor,canvas.height*factor);
   }
-  return {present, dismiss, releaseDrag, show, stop, overhead, reset, rainfall, capture, plant, look, finishReveal};
+  return {present,resize,project:(x,y)=>stage.project(x,y),hit:(x,y)=>stage.hit(x,y),point:(x,y,d)=>stage.point(x,y,d),
+    invalidate:()=>stage?.invalidate(), releaseDrag, show, stop, overhead, reset, rainfall, capture, plant, look, finishReveal};
 }

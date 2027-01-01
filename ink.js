@@ -16,13 +16,17 @@ export const strokes = world.mountain;
 let pointer = null;
 
 function sample(event) {
-  const rect = paper.getBoundingClientRect();
   const stroke = world.current.at(-1);
-  const point = {
-    x: (event.clientX - rect.left) / rect.width,
-    y: (event.clientY - rect.top) / rect.height,
-    t: event.timeStamp
-  };
+  let point;
+  if(genesis && world.current===world.mountain){
+    const uv=view.hit(event.clientX,event.clientY);
+    if(!uv)return;
+    point={...uv,t:event.timeStamp};
+    view.point(uv.x,uv.y,true);
+  }else{
+    const rect=paper.getBoundingClientRect();
+    point={x:(event.clientX-rect.left)/rect.width,y:(event.clientY-rect.top)/rect.height,t:event.timeStamp};
+  }
   noteInkPoint(point,event.pointerType,event.pressure,event.type==='pointerup',stroke.at(-1));
   const previous = stroke.at(-1) ?? point;
   stroke.push(point);
@@ -35,17 +39,24 @@ paper.onpointerdown = event => {
   if(phaseName()==='LIFTING')finishTransition?.();
   if ((world.rain && world.current !== world.wood) || event.timeStamp > writeUntil) return;
   clearTimeout(idleTimer);
-  // The paper remains the pointer target below the preview. Restore it
+  // The working sheet remains available during the preview. Restore it
   // synchronously and use this same down event as the first sample.
-  if (world.current === world.mountain) hideTerrain();
+  if (world.current === world.mountain) {
+    if(!genesis||activeReveal||lateGraceAllowed)hideTerrain();
+    if(genesis&&!onSheet(event))return;
+  }
   if(genesis)root.dataset.ink='';
   pointer = event.pointerId;
-  paper.setPointerCapture(pointer);
+  inputSurface().setPointerCapture(pointer);
   world.current.push([]);
   sample(event);
 };
 
 paper.onpointermove = event => {
+  if(genesis && phaseName()==='WRITING' && pointer===null && event.pointerType!=='touch'){
+    const uv=view.hit(event.clientX,event.clientY);
+    if(uv && onSheet(event))view.point(uv.x,uv.y,false);
+  }
   if (pointer !== event.pointerId) return;
   const batch = event.getCoalescedEvents?.();
   if (batch?.length) batch.forEach(sample);
@@ -56,6 +67,10 @@ paper.onpointerup = event => {
   if (pointer !== event.pointerId) return;
   sample(event);
   pointer = null;
+  if(genesis && world.current===world.mountain){
+    const uv=view.hit(event.clientX,event.clientY);
+    if(uv)view.point(uv.x,uv.y,false);
+  }
   if (world.current === world.wood) {
     guide.hidden = true;
     if (world.plant().length) {
@@ -91,6 +106,7 @@ function clearPaper() {
   world.reset();
   view?.reset();
   ink.clearRect(0, 0, paper.width, paper.height);
+  if(genesis){view.invalidate();held();}
 }
 
 // A tap just after a fast stroke can end without a synthesized click.
@@ -134,6 +150,11 @@ function paintWood() {
   next.hidden=false;
 }
 
+function held(){
+  model.hidden=false;
+  model.classList.add('immersive');
+  view.present(1,false,paper);
+}
 function hideTerrain() {
   revision++;
   finishTransition?.();
@@ -148,6 +169,7 @@ function hideTerrain() {
   writeUntil = Infinity;
   view?.stop();
   model.hidden = true;
+  if(genesis && view)held();
   model.classList.remove('orbit');
   paper.hidden = false;
   raise.hidden = false;
@@ -201,14 +223,13 @@ async function reveal(automatic) {
     if(genesis && !state.skipRequested && !motion.matches){
       phase('LOWERING');
       model.hidden=false;
-      await transition(600,true);
+      await transition(2350,true);
       if(current!==revision || activeReveal!==state)return;
     }
     phase('REVEALING');
     const heights = world.raise();
     maps.raised();
-    // The paper stays the actual pointer target during the existing grace
-    // period. The Skip button is in the header, not a canvas overlay.
+    // Retain the correction window even when the visible surface is 3D.
     view.show(heights, () => {
       if(current!==revision||activeReveal!==state)return;
       state.finished = true;
@@ -332,7 +353,7 @@ let finishTransition, tap;
 function phase(name){
   if(!genesis)return;
   root.dataset.phase=name;
-  root.style.removeProperty('--lift');
+
   pick.hidden=name!=='WORLD_IDLE';
 }
 function transition(duration,lowering){
@@ -345,10 +366,9 @@ function transition(duration,lowering){
       cancelAnimationFrame(frame);
       finishTransition=null;
       if(token===revision){
-        view.present(lowering?0:1,lowering);
+        view.present(1,lowering);
         if(!lowering){
-          view.dismiss();
-          model.hidden=skip.hidden=true;
+          skip.hidden=true;
           phase('WRITING');
         }
       }
@@ -358,10 +378,7 @@ function transition(duration,lowering){
       if(token!==revision || finishTransition!==finish)return;
       const t=(performance.now()-start)/duration;
       if(t>=1 || motion.matches)return finish();
-      const eased=t*t*(3-2*t);
-      const height=lowering?1-eased:eased;
-      root.style.setProperty('--lift',height);
-      view.present(height,lowering);
+      view.present(t,lowering);
       frame=requestAnimationFrame(animate);
     }
     finishTransition=finish;
@@ -373,11 +390,14 @@ function lift(){
   releaseInput();
   phase('LIFTING');
   skip.hidden=false;
-  transition(550,false);
+  transition(2100,false);
+}
+function inputSurface(){
+  return genesis && model.classList.contains('immersive')?model:paper;
 }
 function releaseInput(){
   for(const id of [tap?.id,pointer]){
-    if(id!=null && paper.hasPointerCapture(id))paper.releasePointerCapture(id);
+    if(id!=null && inputSurface().hasPointerCapture(id))inputSurface().releasePointerCapture(id);
   }
   pointer=tap=null;
   view?.releaseDrag();
@@ -387,10 +407,16 @@ function interrupt(){
   finishTransition?.();
   view?.finishReveal();
 }
+function onSheet(e){
+  const uv=view?.hit(e.clientX,e.clientY);
+  return uv && uv.x>=0 && uv.x<=1 && uv.y>=0 && uv.y<=1;
+}
 async function openWorld(){
   try{
     ensureView((await import('./view.js')).createView);
-    view.present(0);
+    model.classList.add('immersive');
+    view.present(0,false,paper);
+    addEventListener('resize',()=>view.resize());
     model.hidden=false;
     phase('WORLD_IDLE');
   }catch(error){
@@ -400,30 +426,37 @@ async function openWorld(){
     return;
   }
   pick.onclick=lift;
-  function onSheet(e){
-    const b=paper.getBoundingClientRect();
-    const x=((e.clientX-b.left)/b.width-.5)*2/.66;
-    const z=(((e.clientY-b.top)/b.height-.5)*2/.66+.005/1.3*Math.sin(.96))/Math.cos(.96);
-    return Math.max(Math.abs(x*Math.cos(.12)+z*Math.sin(.12)),
-      Math.abs(z*Math.cos(.12)-x*Math.sin(.12)))<=1;
+  // Only the visible WebGL surface captures input while the sheet is in
+  // the world. The 2D source is a texture, never a screen-sized input layer.
+  for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture']){
+    model.addEventListener(type,e=>{
+      if(!model.classList.contains('immersive')||paper.hidden)return;
+      e.stopImmediatePropagation();
+      if(phaseName()==='WORLD_IDLE')pickEvent(e);
+      else paper['on'+type](e);
+    },true);
   }
-  paper.addEventListener('pointerdown',e=>{
+  function pickEvent(e){
+    if(e.type==='pointercancel'||e.type==='lostpointercapture'){
+      if(e.pointerId===tap?.id)tap=null;
+      return;
+    }
+    if(e.type==='pointermove'){
+      if(e.pointerId===tap?.id && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)releaseInput();
+      return;
+    }
+    if(e.type==='pointerup'){
+      if(e.pointerId!==tap?.id)return;
+      tap=null;
+      if(onSheet(e))lift();
+      return;
+    }
     if(phaseName()!=='WORLD_IDLE')return;
     if(!e.isPrimary || tap){releaseInput();return;}
     if(e.button!==0 || !onSheet(e))return;
     tap={id:e.pointerId,x:e.clientX,y:e.clientY};
-    paper.setPointerCapture(tap.id);
-  });
-  paper.addEventListener('pointermove',e=>{
-    if(e.pointerId===tap?.id && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>10)releaseInput();
-  });
-  paper.addEventListener('pointerup',e=>{
-    if(e.pointerId!==tap?.id)return;
-    tap=null;
-    if(onSheet(e))lift();
-  });
-  for(const type of ['pointercancel','lostpointercapture'])
-    paper.addEventListener(type,e=>{if(e.pointerId===tap?.id)tap=null;});
+    model.setPointerCapture(tap.id);
+  }
   addEventListener('keydown',e=>{
     if(e.repeat || document.querySelector('dialog[open]'))return;
     if(e.key==='Enter' && phaseName()==='WORLD_IDLE')lift();

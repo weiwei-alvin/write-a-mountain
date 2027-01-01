@@ -10,19 +10,15 @@ header { top:1dvh; flex-wrap:nowrap }
 footer { top:auto; bottom:calc((var(--side) - 100dvh)/2 + 1dvh); left:0; right:0 }
 button { border:none; border-radius:2px; font:16px Georgia,serif }
 #raise,#continue,#skip { background:#473c30 }
-#pick { position:absolute; top:71%; justify-self:center; letter-spacing:.1em; border-bottom:1px solid #998669 }
+#pick { position:fixed; bottom:5%; left:50%; transform:translateX(-50%); z-index:3; justify-self:center; letter-spacing:.1em; border-bottom:1px solid #998669 }
 section span { display:none }
-[data-phase=WRITING] section, [data-phase=LOWERING] section {
-  box-shadow: 0 calc(var(--lift,1)*12px) calc(var(--lift,1)*36px) #60462533;
-}
-:is([data-phase=WORLD_IDLE],[data-phase=LIFTING]) section { background-image:none!important }
 :is([data-phase=WORLD_IDLE],[data-phase=LIFTING]) footer,
 [data-phase=WORLD_IDLE] header,[data-phase=WRITING] footer,[data-phase=LOWERING] footer,
 [data-phase=REVEALING] footer, [data-phase=LIFTING] h1,
 [data-phase=LIFTING] #raise, [data-phase=LIFTING] #rewrite { display:none }
 [data-phase=LIFTING] header { justify-content:end }
-[data-phase=WORLD_IDLE] canvas:first-of-type { cursor:pointer }
-[data-phase=LOWERING] canvas:first-of-type { z-index:1 }
+[data-phase=WORLD_IDLE] #model.immersive { cursor:pointer }
+
 [data-phase=WRITING][data-ink] h1 { visibility:hidden }
 @media(max-height:650px) {
   header { top:0 }
@@ -33,12 +29,21 @@ section span { display:none }
   h1 { font-size:4vw }
   footer { left:-4vw; right:-4vw }
 }
-/* Continue the very same sheet outside the square render target. */
-section::before {
-  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+#model.immersive {
+  pointer-events:auto;
+  position:fixed; inset:0; width:100%; height:100%; z-index:1;
+}
+section:has(#model.immersive) > canvas:first-of-type { display:none }
+section:has(#model.immersive) { background-image:none!important }
+section:not(:has(#model.immersive))::before {
+  content:""; position:fixed; inset:0; pointer-events:none;
   background-image:inherit; background-position:center; background-size:var(--side) var(--side);
 }
-:is([data-phase=WORLD_IDLE],[data-phase=LIFTING],[data-phase=WRITING]) section::before { opacity:0 }
-[data-phase=LOWERING] section::before { opacity:calc(1 - var(--lift,1)) }
 #simulation button { min-height:44px }
-section { z-index:1 }
+header,footer { z-index:5 }
+#simulation { z-index:4 }
+#pick { background:#fffcf0ad }
+#model.immersive { background:#fffcf1 }
+[data-phase=LOWERING] h1, [data-phase=REVEALING] h1 { visibility:hidden }
+[data-phase=WORLD_IDLE] #pick { bottom:2%; background:transparent }
+[data-phase=EXPLORE] footer { color:#28251d; text-shadow:0 1px 3px #fff }

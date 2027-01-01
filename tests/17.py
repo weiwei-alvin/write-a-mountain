@@ -20,7 +20,7 @@ def serve(route):
     if path.name in ('ink.js','view.js'):
         code=path.read_text()
         old='const world = new WritingWorld();' if path.name=='ink.js' else 'renderer.render(scene,camera);'
-        new=old+('window.soakWorld=world;' if path.name=='ink.js' else 'window.soakFrame(renderer.info);')
+        new=old+('window.soakWorld=world;window.soakProject=(x,y)=>view.project(x,y);' if path.name=='ink.js' else 'window.soakFrame(renderer.info);')
         assert code.count(old)==1,(path,code.count(old))
         return route.fulfill(body=code.replace(old,new),content_type='text/javascript')
     ctype={'css':'text/css','html':'text/html','js':'text/javascript','mjs':'text/javascript','webp':'image/webp','png':'image/png','json':'application/json'}.get(path.suffix[1:],'application/octet-stream')
@@ -43,9 +43,13 @@ with sync_playwright() as pw:
     paper=page.locator('section > canvas').first
     def draw(strokes):
         for line in strokes:
-            box=paper.bounding_box();assert box
-            for i,(x,y,*_) in enumerate(line):
-                page.mouse.move(box['x']+x*box['width'],box['y']+y*box['height'])
+            if entry and strokes is standard:
+                points=page.evaluate('line=>line.map(([x,y])=>soakProject(x,y))',line)
+            else:
+                box=paper.bounding_box();assert box
+                points=[(box['x']+x*box['width'],box['y']+y*box['height']) for x,y,*_ in line]
+            for i,point in enumerate(points):
+                page.mouse.move(*point)
                 if not i:page.mouse.down()
             page.mouse.up()
     draw(standard);page.locator('#raise').click();page.locator('#continue').click(timeout=60000);page.locator('section.overlay').wait_for();draw(water)
