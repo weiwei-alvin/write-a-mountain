@@ -49,11 +49,13 @@ with sync_playwright() as pw:
     page.wait_for_timeout(16)
    page.mouse.up()
   page.locator('section').screenshot(path=out/f'{name}-actual-ink.png')
-  start=time.monotonic();page.locator('#raise').click();page.locator('#continue').wait_for(timeout=30000)
+  start=time.monotonic()
+  if not genesis:page.locator('#raise').click()
+  page.locator('#continue').wait_for(timeout=60000)
   elapsed=time.monotonic()-start;page.locator('section').screenshot(path=out/f'{name}-actual-mountain.png')
   obs=page.evaluate('a03Record');model=page.locator('#model');mb=model.bounding_box()
   page.mouse.move(mb['x']+mb['width']*.5,mb['y']+mb['height']*.50);page.mouse.down()
-  page.mouse.move(mb['x']+mb['width']*.62,mb['y']+mb['height']*.52,steps=10);page.mouse.up()
+  page.mouse.move(mb['x']+mb['width']*.62,mb['y']+mb['height']*.52,steps=3 if genesis else 10);page.mouse.up()
   page.locator('#continue').click();page.wait_for_function("document.querySelector('h1').textContent.includes('水')",timeout=30000)
   page.locator('section').screenshot(path=out/f'{name}-actual-water-entry.png')
   if genesis:
@@ -66,12 +68,7 @@ with sync_playwright() as pw:
    page.screenshot(path=out/'rain.png')
    page.wait_for_selector('[data-phase=EXPLORE]',timeout=90000)
    page.screenshot(path=out/'lake.png')
-   page.locator('#toggle').click(timeout=60000)
-   page.wait_for_timeout(1500)
-   page.locator('#depth').click(timeout=60000)
-   page.wait_for_timeout(1600)
-   page.locator('#toggle').click(timeout=60000)
-   page.wait_for_timeout(1600)
+   page.wait_for_timeout(2400)
   page.wait_for_timeout(200);cdp.send('Page.stopScreencast')
   if len(frames)<3:raise RuntimeError('insufficient real frames')
   manifest=folder/'frames.txt'
@@ -82,7 +79,11 @@ with sync_playwright() as pw:
    file.write(f"file '{frames[-1][1].name}'\n")
   subprocess.run(['ffmpeg','-loglevel','error','-y','-f','concat','-safe','0','-i',str(manifest),'-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2:0:0','-c:v','libx264','-pix_fmt','yuv420p','-vsync','vfr',str(out/f'{name}-actual.mp4')],check=True)
   (folder/'timestamps.json').write_text(json.dumps([{'t':t,'name':p.name} for t,p in frames]))
-  report['cases'][name]={'recordedFrames':len(frames),'screenCaptureSeconds':frames[-1][0]-frames[0][0],'clickToContinueSeconds':elapsed,'revealDraws':len(obs),'observedRevealMs':obs[-1]['at']-obs[0]['at'],'drawObservations':obs,'first':obs[0],'final':obs[-1]}
+  report['cases'][name]={'recordedFrames':len(frames),'screenCaptureSeconds':frames[-1][0]-frames[0][0],('inkCaptureToContinueSeconds' if genesis else 'clickToContinueSeconds'):elapsed,'revealDraws':len(obs),'observedRevealMs':obs[-1]['at']-obs[0]['at'],'drawObservations':obs,'first':obs[0],'final':obs[-1]}
+  if genesis:
+   page.locator('#toggle').click(timeout=60000)
+   page.locator('#depth').click(timeout=60000)
+   page.screenshot(path=out/'simulation.png')
   print(name,'frames',len(frames),'reveal draw calls',len(obs),'click→Continue sec',elapsed,flush=True);c.close()
  b.close()
 assert not report['errors'],report['errors'];(out/'results.json').write_text(json.dumps(report,indent=2))
