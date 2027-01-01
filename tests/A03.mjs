@@ -9,12 +9,22 @@ const free=[[[.15,.30,0],[.21,.54,250],[.25,.72,440],[.47,.77,700],[.77,.73,980]
 const fixtures={standard:f.standard, skewed:f.skew,left,free,dot:[[[.98,.02,0]]],empty:[]};
 const sha=a=>createHash('sha256').update(new Uint8Array(a.buffer)).digest('hex');
 const out={};
+assert.equal(END_MS,4000,'slow reveal is 4s');
 for(const [label,s] of Object.entries(fixtures)){
  const h=terrain(s.map(line=>line.map(([x,y,t])=>({x,y,t})))), before=sha(h);
  const plan=prepareCinematic(h);
  const first=cinematicPose(plan,0),end=cinematicPose(plan,END_MS);
  assert.equal(first.tilt,0);assert.equal(first.yaw,0);assert.equal(first.focus,0);assert.equal(first.ink,1);
- assert.equal(first.scale,.001);assert.equal(end.scale,1);assert.equal(end.ink,0);assert.equal(end.focus,1);
+ assert.equal(first.scale,.001);
+ assert.ok(cinematicPose(plan,200).scale<=.002,'hold matching ink before camera turns');
+ const flatOblique=cinematicPose(plan,1100);
+ assert.equal(flatOblique.scale,.001,'camera turns before terrain begins rising');
+ assert.ok(flatOblique.tilt>40*Math.PI/180,'flat paper visible from an oblique angle');
+ assert.equal(flatOblique.ink,1,'ink remains on the flat paper');
+ assert.ok(cinematicPose(plan,2000).scale>.2&&cinematicPose(plan,2000).scale<.4,'middle shows terrain still rising');
+ assert.ok(cinematicPose(plan,2600).scale>.5&&cinematicPose(plan,2600).scale<.8,'rise continues after old transition length');
+ assert.equal(cinematicPose(plan,3550).scale,1,'relief settles before final frame');
+  assert.equal(end.scale,1);assert.equal(end.ink,0);assert.equal(end.focus,1);
  assert.deepEqual(cinematicPose(plan,0,true),end,'reduced motion equals terminal');
  assert.ok(Math.abs(end.yaw)<=Math.PI*12/180+1e-9);
  assert.ok(end.tilt>=Math.PI*65/180&&end.tilt<=Math.PI*75/180);
@@ -25,7 +35,7 @@ for(const [label,s] of Object.entries(fixtures)){
   assert.ok(q.scale>=last.scale-1e-12&&q.ink<=last.ink+1e-12&&q.focus>=last.focus-1e-12);
   last=q;
  }
- for(const t of [250,500,750,1000,1250,1500,1750,2000,2250]){
+ for(const t of [250,500,750,1000,1250,1500,1750,2000,2250,2500,2750,3000,3250,3500,3750]){
   const q=cinematicPose(plan,t), mid=frameFor(plan,q);
   const cx=Math.cos(q.yaw),sx=Math.sin(q.yaw),ct=Math.cos(q.tilt),st=Math.sin(q.tilt);
   for(let i=0;i<h.length;i++){

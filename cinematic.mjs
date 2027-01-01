@@ -5,7 +5,7 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mix=(a,b,t)=>a+(b-a)*t;
 const ease=x=>x*x*(3-2*x);
 const between=(t,a,b)=>ease(clamp((t-a)/(b-a)));
-export const END_MS=2500;
+export const END_MS=4000;
 const rad=v=>v*Math.PI/180;
 const point=(i,field)=>({x:(i%size/max-.5)*width,y:field[i],z:(Math.floor(i/size)/max-.5)*width});
 function relief(field,x,y){return field[y*size+x]+.1*(y/max-.5)*width;}
@@ -90,11 +90,13 @@ export function prepareCinematic(field){
 export function cinematicPose(plan,elapsed,reduced=false){
  const t=reduced?END_MS:clamp(elapsed,0,END_MS);
  return {
-  tilt:plan.tilt*between(t,250,1850),
-  yaw:plan.yaw*between(t,1750,END_MS)||0,
-  scale:mix(.001,1,between(t,180,1250)),
-  ink:1-between(t,250,1450),
-  focus:between(t,850,END_MS),
+  // Tilt the camera first, revealing the ink still flat on the sheet.
+  tilt:plan.tilt*(.78*between(t,250,1150)+.22*between(t,1150,3300)),
+  yaw:plan.yaw*(.60*between(t,400,1150)+.40*between(t,2600,END_MS))||0,
+  // The ink rests on the paper before the actual mesh slowly rises.
+  scale:mix(.001,1,between(t,1150,3550)),
+  ink:1-between(t,1200,2700),
+  focus:between(t,1550,END_MS),
   done:t>=END_MS
  };
 }
