@@ -1,0 +1,84 @@
+{
+  "browser": "158.0.8127.0",
+  "errors": [],
+  "firstDomFrameMs": [
+    23.600000001490116,
+    2,
+    1.6000000014901161
+  ],
+  "video": {
+    "frames": 66,
+    "seconds": 2.788699150085449,
+    "source": "actual browser CDP timestamps; no animation generation"
+  },
+  "resourceRounds": [
+    {
+      "count": 100,
+      "points": 1800,
+      "empty": true,
+      "medianMs": 0.09999999776482582,
+      "p95Ms": 0.20000000298023224,
+      "maxMs": 108.69999999925494,
+      "heapBefore": {
+        "usedSize": 3017708,
+        "totalSize": 3522560,
+        "embedderHeapUsedSize": 575872,
+        "backingStorageSize": 1062153
+      },
+      "heapAfter": {
+        "usedSize": 3098128,
+        "totalSize": 3784704,
+        "embedderHeapUsedSize": 585712,
+        "backingStorageSize": 1062167
+      }
+    },
+    {
+      "count": 100,
+      "points": 1800,
+      "empty": true,
+      "medianMs": 0.09999999776482582,
+      "p95Ms": 0.30000000074505806,
+      "maxMs": 135.79999999701977,
+      "heapBefore": {
+        "usedSize": 3106880,
+        "totalSize": 3784704,
+        "embedderHeapUsedSize": 573648,
+        "backingStorageSize": 1062167
+      },
+      "heapAfter": {
+        "usedSize": 3110436,
+        "totalSize": 3522560,
+        "embedderHeapUsedSize": 865224,
+        "backingStorageSize": 1062167
+      }
+    },
+    {
+      "count": 100,
+      "points": 1800,
+      "empty": true,
+      "medianMs": 0.09999999776482582,
+      "p95Ms": 0.30000000074505806,
+      "maxMs": 106.19999999925494,
+      "heapBefore": {
+        "usedSize": 3118340,
+        "totalSize": 3522560,
+        "embedderHeapUsedSize": 574352,
+        "backingStorageSize": 1062167
+      },
+      "heapAfter": {
+        "usedSize": 3122136,
+        "totalSize": 3522560,
+        "embedderHeapUsedSize": 587352,
+        "backingStorageSize": 1062167
+      }
+    }
+  ],
+  "touch": {
+    "n": 2,
+    "nonPen": true,
+    "landscape": true,
+    "rewrites": true,
+    "cancel": true,
+    "emulated": true
+  }
+}

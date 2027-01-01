@@ -1,0 +1,9 @@
+02 {"name":"edge","ms":4.5845070000000305,"finite":65536,"raised":24530,"maxLift":0.618319571018219,"identical":true,"rewrite":true}
+03 }
+08 {"name":"shifted","cells":65536,"differences":0,"reset":true}
+09 }
+10A }
+10B }
+15 }
+16A }
+A02 {"speed":{"slow":{"radius":19.3031914893617,"speed":0.72,"dryness":0,"turn":0,"dwell":0},"fast":{"radius":9.534296028880867,"speed":14.4,"dryness":1,"turn":0,"dwell":0}},"inkOnly":true,"pressure":true,"worldHash":"fe2d7894df6e60f56b805b9b27c2556217d31743e43a63ae6746377cd7a5a066","snapshot":true}

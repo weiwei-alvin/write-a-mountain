@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { terrain } from '../terrain.mjs';
+import { rainCells } from '../rain.mjs';
+import { brushProfile, noteInkPoint, inkMeta, snapshotInk } from '../ink-style.mjs';
+
+const p=(x,y,t)=>({x,y,t});
+const a=p(.15,.15,0), slow=p(.35,.15,400), fast=p(.35,.15,20);
+const s=brushProfile(a,slow), f=brushProfile(a,fast);
+assert.ok(s.radius>f.radius*1.4,'slow stroke must visibly broaden');
+assert.ok(f.dryness>s.dryness+.3,'fast stroke must uncover bristle gaps');
+const c=p(.35,.35,800), before=brushProfile(slow,c);
+assert.ok(brushProfile(slow,c,a).turn>0 && brushProfile(slow,c,a).radius>before.radius,'turn deposits ink');
+const dwell=brushProfile(slow,p(.35,.15,1200));
+assert.ok(dwell.dwell>.8 && dwell.radius>0);
+assert.equal(brushProfile(a,a).dwell,0);
+const high=p(.35,.15,100), low=p(.35,.15,100), mouse=p(.35,.15,100), touch=p(.35,.15,100), ordinary=p(.35,.15,100);
+noteInkPoint(high,'pen',.95,false);
+noteInkPoint(low,'pen',.15,false);
+noteInkPoint(mouse,'mouse',.95,false);
+noteInkPoint(touch,'touch',.15,false);
+assert.ok(brushProfile(a,high).radius>brushProfile(a,low).radius*1.5);
+assert.equal(brushProfile(a,mouse).radius,brushProfile(a,ordinary).radius);
+assert.equal(brushProfile(a,touch).radius,brushProfile(a,ordinary).radius);
+assert.equal(inkMeta(mouse)?.pressure,undefined);
+assert.equal(inkMeta(touch)?.pressure,undefined);
+const end=p(.35,.15,100); noteInkPoint(end,'pen',.95,true);
+assert.ok(brushProfile(a,end).radius<brushProfile(a,high).radius,'moving lift must taper');
+const source=[[a, high],[low,end]];
+const raw=JSON.stringify(source);
+const cloned=snapshotInk(source);
+assert.deepEqual(cloned,source);assert.notEqual(cloned[0][1],source[0][1]);
+assert.equal(inkMeta(cloned[0][1]).pressure,.95);assert.equal(inkMeta(cloned[1][1]).end,true);
+assert.equal(JSON.stringify(source),raw);
+assert.deepEqual(Object.keys(high),['x','y','t']);
+const h=x=>createHash('sha256').update(new Uint8Array(x.buffer)).digest('hex');
+assert.equal(h(terrain(cloned)),h(terrain(source)));
+assert.deepEqual(rainCells(cloned),rainCells(source));
+for(let i=0;i<1000;i++){
+ const q=p(.3,.4,i);noteInkPoint(q,'pen',i%10/10,false);
+ assert.ok(Number.isFinite(brushProfile(a,q).radius));
+}
+console.log(JSON.stringify({speed:{slow:s,fast:f},inkOnly:true,pressure:true,worldHash:h(terrain(source)),snapshot:true}));

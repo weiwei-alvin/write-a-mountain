@@ -25,32 +25,34 @@ for (const [scale, strength] of [[9,.045],[57,.05],[256,.05],[1024,.12]]) {
 pen.globalAlpha = 1;
 pen.fillStyle = '#fff9eb85';
 pen.fillRect(0,0,1024,1024);
-for (let i=0;i<6800;i++) {
-  const x=random()*1024, y=random()*1024, a=random()*Math.PI*2, len=2+random()*15;
-  pen.strokeStyle = i%3 ? '#fffdf564' : '#846e4516';
-  pen.lineWidth = .3+random()*.9;
-  pen.beginPath();
-  pen.moveTo(x,y);
-  pen.quadraticCurveTo(x+Math.cos(a)*len*.5+2,y+Math.sin(a)*len*.5,x+Math.cos(a)*len,y+Math.sin(a)*len);
-  pen.stroke();
-}
-export {grain};
-
-// Pale bast fibres and a few longer strands held in the paper mould.
+// Two interwoven fibre populations: long, flattened bast ribbons and shorter
+// fine fillers. The microscopy reference shows crossing flat strips, not
+// regularly spaced straight scratches. Draw once; do not alter grain.
 pen.lineCap='round';
-for(let i=0;i<5100;i++) {
-  const x=random()*1024,y=random()*1024;
-  const angle=random()*Math.PI;
-  const length=4+random()**3*43;
-  pen.save();
-  pen.translate(x,y);
-  pen.rotate(angle);
-  pen.strokeStyle=i%4?'#fffdf6':'#8d754d';
-  pen.lineWidth=.42+random()*.94;
-  pen.globalAlpha=.043+random()*.17;
-  pen.beginPath();
-  pen.moveTo(0,0);
-  pen.bezierCurveTo(length*.21,random()*5-2.5,length*.7,random()*6-3,length,0);
-  pen.stroke();
-  pen.restore();
+for(const [count,lo,hi,width,opacity] of [
+  [7900,1.8,8.0,.35,.055],
+  [4900,5.0,23,.75,.070],
+  [900,12,36,1.05,.045]
+]){
+  for(let i=0;i<count;i++){
+    const x=random()*1024,y=random()*1024,angle=random()*Math.PI;
+    const len=lo+random()**1.8*(hi-lo),w=width*(.55+random()*.85);
+    // Paired translucent rims convey a flattened ribbon rather than a wire.
+    pen.save();pen.translate(x,y);pen.rotate(angle);
+    const bend=(random()-.5)*Math.min(4,len*.25);
+    pen.strokeStyle=i%4?'#fffcf2':'#967f58';
+    pen.globalAlpha=opacity*(.45+random());
+    pen.lineWidth=w;
+    pen.beginPath();pen.moveTo(0,0);
+    pen.bezierCurveTo(len*.23,bend,len*.72,-bend,len,0);pen.stroke();
+    if(len>8){
+      pen.strokeStyle=i%4?'#cbb99c':'#fffdf5';
+      pen.globalAlpha=opacity*.28;pen.lineWidth=.32;
+      pen.beginPath();pen.moveTo(0,w*.5);
+      pen.bezierCurveTo(len*.23,bend+w*.5,len*.72,-bend+w*.5,len,w*.5);pen.stroke();
+    }
+    pen.restore();
+  }
 }
+pen.globalAlpha=1;
+export {grain};

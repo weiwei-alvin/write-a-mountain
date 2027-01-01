@@ -1,4 +1,5 @@
 import {write} from './calligraphy.js';
+import {snapshotInk} from './ink-style.mjs';
 import { sheet } from './paper.js';
 import { terrain } from './terrain.mjs';
 
@@ -37,7 +38,7 @@ export function installSave(world, currentView) {
     try {
       status.textContent = 'Preparing your picture…';
       dialog.showModal();
-      const {mountain,water,wood} = structuredClone({mountain:world.mountain,water:world.water,wood:world.wood});
+      const [mountain,water,wood] = [world.mountain,world.water,world.wood].map(snapshotInk);
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
       canvas.height = 1590;

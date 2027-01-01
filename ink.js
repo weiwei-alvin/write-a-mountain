@@ -1,4 +1,5 @@
 import {mark,write} from './calligraphy.js';
+import {noteInkPoint} from './ink-style.mjs';
 import { offerDemo } from './demo.js';
 import { installSave } from './picture.js';
 import { simulationView } from './simulation.js';
@@ -22,6 +23,7 @@ function sample(event) {
     y: (event.clientY - rect.top) / rect.height,
     t: event.timeStamp
   };
+  noteInkPoint(point,event.pointerType,event.pressure,event.type==='pointerup',stroke.at(-1));
   const previous = stroke.at(-1) ?? point;
   stroke.push(point);
   mark(ink,previous,point,stroke.at(-3));
