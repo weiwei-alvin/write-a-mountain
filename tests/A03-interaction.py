@@ -16,7 +16,7 @@ fixtures={'standard':std,'skewed':f['skew'],'left':left,'free':free}
 def route(r):
  path=(root/(urlsplit(r.request.url).path.lstrip('/') or 'index.html')).resolve();assert path.is_relative_to(root)
  if path.name=='ink.js':
-  s=path.read_text().replace('const world = new WritingWorld();','const world = new WritingWorld();window.a03World=world;').replace('writeUntil=performance.now()+1000;','writeUntil=performance.now()+1000;window.a03GraceDeadline=writeUntil;')
+  s=path.read_text().replace('const world = new WritingWorld();','const world = new WritingWorld();window.a03World=world;window.pauseFixture=()=>clearTimeout(idleTimer);').replace('writeUntil=performance.now()+1000;','writeUntil=performance.now()+1000;window.a03GraceDeadline=writeUntil;')
   return r.fulfill(body=s,content_type='text/javascript')
  if path.name=='view.js':
   s=path.read_text()
@@ -35,7 +35,7 @@ def route(r):
  return r.fulfill(path=path) if path.is_file() else r.fulfill(status=404,body='not found')
 def save(data,name): (out/name).write_bytes(base64.b64decode(data.split(',')[1]))
 def setup(page):
- page.route('https://a03.invalid/**',route);page.goto('https://a03.invalid/')
+ page.route('https://a03.invalid/**',route);page.goto('https://a03.invalid/'+entry);pick_up(page)
  page.evaluate('window.a03Collect=false;window.a03Frames=[]')
  page.locator('#skip').wait_for(state='attached',timeout=5000)
 def fixed(page,paths):
@@ -47,6 +47,7 @@ def fixed(page,paths):
      const e=new PointerEvent(type,{pointerId:1,pointerType:'mouse',button:0,buttons:type==='pointerup'?0:1,clientX:box.left+x*box.width,clientY:box.top+y*box.height});
      Object.defineProperty(e,'timeStamp',{value:100+t});paper.dispatchEvent(e);
    }
+   window.pauseFixture(); // Manual fixture screenshots may take longer than the idle timeout.
  }''',paths)
 def collect(page):page.evaluate('window.a03Collect=true;window.a03Frames=[]')
 def world(page):
@@ -68,6 +69,11 @@ def normal(page,paths,label,skip=False):
  save(page.evaluate('a03First'),label+'-first.png')
  page.locator('section').screenshot(path=out/f'{label}-final.png')
  return result
+entry='?genesis' if os.getenv('GENESIS') else ''
+def pick_up(page):
+ if entry:
+  page.locator('#pick').click()
+  page.wait_for_selector('[data-phase=WRITING]')
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--enable-unsafe-swiftshader'])
  report={'cases':{},'errors':[],'browser':b.version}

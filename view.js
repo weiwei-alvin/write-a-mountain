@@ -1,3 +1,4 @@
+import {props} from './genesis.js';
 import {createOrbit} from './orbit.js';
 import {createForest} from './forest.js';
 import { inkMaterial } from './wash.js';
@@ -5,7 +6,7 @@ import { createLake } from './lake.js';
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
 import { fallTicks } from './rain.mjs';
 import { size, width } from './terrain.mjs';
-import {prepareCinematic,cinematicPose,frameFor,END_MS} from './cinematic.mjs';
+import {prepareCinematic,cinematicPose,frameFor,END_MS,burstPose,BURST_MS} from './cinematic.mjs';
 
 export function createView(canvas,resumePaper=null) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
@@ -84,7 +85,12 @@ export function createView(canvas,resumePaper=null) {
     }
     lower();
   }
+  let firstPerson=false, currentPose, returning=0;
   function draw() {
+    if(firstPerson){
+      stage.terrain(currentPose,focusPlan,tilt,yaw,returning);
+      return;
+    }
     const fitted=frameFor(focusPlan,{yaw,tilt,scale:mesh.scale.y,focus:focusBlend});
     camera.zoom = 1/fitted.half;
     camera.updateProjectionMatrix();
@@ -145,7 +151,31 @@ export function createView(canvas,resumePaper=null) {
     streaks = null;
   }
 
+  let stage;
+  function present(t,release=false,source) {
+    stage ??= props(scene,renderer,paper,source,mesh);
+    firstPerson=false;
+    mesh.visible=false;
+    stage.present(t,release);
+  }
+  function resize(){
+    if(firstPerson)draw();
+    else if(stage&&!mesh.visible)stage.refresh();
+  }
+  function dismiss(){
+    if(!stage)return;
+    firstPerson=false;
+    returning=0;
+    stage.hide();
+    mesh.visible=true;
+  }
+  function releaseDrag(){
+    if(drag && canvas.hasPointerCapture(drag.id))canvas.releasePointerCapture(drag.id);
+    drag=null;
+  }
   function stop() {
+    dismiss();
+    releaseDrag();
     cancelAnimationFrame(pendingDrag);
     pendingDrag=0;
     clearRain();
@@ -167,20 +197,25 @@ export function createView(canvas,resumePaper=null) {
   }
   function show(field,onComplete,originalInk=null,instant=false) {
     stop();
+    firstPerson=!!stage;
     setTerrain(field);
     focusPlan=prepareCinematic(field);
     focusBlend=0;
     mesh.material.useOriginalInk(originalInk);
     let start;
     const reduced=reducedMotion;
+    const poseAt=firstPerson?burstPose:cinematicPose;
+    const duration=firstPerson?BURST_MS:END_MS;
     function apply(elapsed,forceFinal=false){
-      const pose=cinematicPose(focusPlan,elapsed,forceFinal||reduced.matches);
+      const pose=poseAt(focusPlan,elapsed,forceFinal||reduced.matches);
+      currentPose=pose;
       yaw=pose.yaw;tilt=pose.tilt;focusBlend=pose.focus;mesh.scale.y=pose.scale;
-      detail(!pose.done);
+      // Keep the same displaced vertices through the perspective handoff.
+      detail(!firstPerson && !pose.done);
       mesh.material.uniforms.inkBlend.value=originalInk?pose.ink:0;
       // The matched opening is sharp; reduced moving render target; final 960.
       const pixels=pose.done||elapsed===0?960:480;
-      if(canvas.width!==pixels)renderer.setSize(pixels,pixels,false);
+      if(!firstPerson&&canvas.width!==pixels)renderer.setSize(pixels,pixels,false);
       draw();
       return pose;
     }
@@ -188,7 +223,7 @@ export function createView(canvas,resumePaper=null) {
       if(revealFinish!==finish)return false;
       cancelAnimationFrame(frame);
       revealFinish=null;
-      apply(END_MS,true);
+      apply(duration,true);
       mesh.material.releaseOriginalInk();
       onComplete?.();
       return true;
@@ -197,7 +232,7 @@ export function createView(canvas,resumePaper=null) {
     function descend(){
       if(revealFinish!==finish)return;
       const elapsed=start===undefined?0:performance.now()-start;
-      if(instant||reduced.matches||elapsed>=END_MS){finish();return;}
+      if(instant||reduced.matches||elapsed>=duration){finish();return;}
       apply(elapsed);
       start??=performance.now();
       frame=requestAnimationFrame(descend);
@@ -207,8 +242,10 @@ export function createView(canvas,resumePaper=null) {
   function finishReveal(){return revealFinish?.()??false;}
   function overhead(onComplete, woodWorld) {
     moving(false);
+    const fromEye=firstPerson;
     const keepLake = lake.mesh.visible;
     stop();
+    firstPerson=fromEye;
     lake.mesh.visible = keepLake;
     const start = performance.now();
     const initialTilt = tilt;
@@ -220,7 +257,15 @@ export function createView(canvas,resumePaper=null) {
       const remaining = 1 - t*t*(3 - 2*t);
       moving(t<1);
       yaw = initialYaw * remaining;
-      tilt = initialTilt * remaining;
+      if(fromEye){
+        returning=1-remaining;
+        if(t===1){
+          dismiss();
+          renderer.setSize(960,960,false);
+          canvas.classList.remove('immersive');
+        }
+      }
+      tilt = initialTilt * (fromEye && t<1?1:remaining);
       focusBlend = initialFocus * remaining;
       draw();
       if (t < 1) frame = requestAnimationFrame(ascend);
@@ -312,7 +357,12 @@ export function createView(canvas,resumePaper=null) {
     }
     moving(false);
     draw();
-    ctx.drawImage(canvas, 0, 0,ctx.canvas.width,ctx.canvas.height);
+    const side=Math.max(canvas.width,canvas.height);
+    const factor=ctx.canvas.width/side;
+    if(canvas.width!==canvas.height)ctx.drawImage(paper.image,0,0,ctx.canvas.width,ctx.canvas.height);
+    ctx.drawImage(canvas,(side-canvas.width)*factor/2,(side-canvas.height)*factor/2,
+      canvas.width*factor,canvas.height*factor);
   }
-  return {show, stop, overhead, reset, rainfall, capture, plant, look, finishReveal};
+  return {present,resize,project:(x,y)=>stage.project(x,y),hit:(x,y)=>stage.hit(x,y),point:(x,y,d)=>stage.point(x,y,d),
+    invalidate:()=>stage?.invalidate(), releaseDrag, show, stop, overhead, reset, rainfall, capture, plant, look, finishReveal};
 }

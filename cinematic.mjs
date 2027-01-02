@@ -6,6 +6,20 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const ease=x=>x*x*(3-2*x);
 const between=(t,a,b)=>ease(clamp((t-a)/(b-a)));
 export const END_MS=4000;
+export const BURST_MS=2750;
+export function burstPose(plan,elapsed,instant=false){
+ const t=instant?BURST_MS:clamp(elapsed,0,BURST_MS);
+ // The ink lies still after the gaze reaches ground level. Fast thrust,
+ // then a shorter distance of gradual settling without a second bounce.
+ const thrust=between(t,1600,2040);
+ const settle=between(t,1840,2610);
+ return {
+  tilt:plan.tilt*(.78*between(t,240,1120)+.22*between(t,1600,2500)),
+  yaw:plan.yaw*(.6*between(t,400,1120)+.4*between(t,1600,2660))||0,
+  scale:mix(.001,1,.84*thrust+.16*settle),
+  ink:1-between(t,1600,2040),focus:between(t,1600,2500),done:t>=BURST_MS
+ };
+}
 const rad=v=>v*Math.PI/180;
 const point=(i,field)=>({x:(i%size/max-.5)*width,y:field[i],z:(Math.floor(i/size)/max-.5)*width});
 function relief(field,x,y){return field[y*size+x]+.1*(y/max-.5)*width;}
