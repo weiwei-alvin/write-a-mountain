@@ -6,7 +6,7 @@ import { createLake } from './lake.js';
 import * as THREE from './vendor/three-0.170.0/build/three.module.min.js';
 import { fallTicks } from './rain.mjs';
 import { size, width } from './terrain.mjs';
-import {prepareCinematic,cinematicPose,frameFor,END_MS} from './cinematic.mjs';
+import {prepareCinematic,cinematicPose,frameFor,END_MS,burstPose,BURST_MS} from './cinematic.mjs';
 
 export function createView(canvas,resumePaper=null) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
@@ -204,11 +204,14 @@ export function createView(canvas,resumePaper=null) {
     mesh.material.useOriginalInk(originalInk);
     let start;
     const reduced=reducedMotion;
+    const poseAt=firstPerson?burstPose:cinematicPose;
+    const duration=firstPerson?BURST_MS:END_MS;
     function apply(elapsed,forceFinal=false){
-      const pose=cinematicPose(focusPlan,elapsed,forceFinal||reduced.matches);
+      const pose=poseAt(focusPlan,elapsed,forceFinal||reduced.matches);
       currentPose=pose;
       yaw=pose.yaw;tilt=pose.tilt;focusBlend=pose.focus;mesh.scale.y=pose.scale;
-      detail(!pose.done);
+      // Keep the same displaced vertices through the perspective handoff.
+      detail(!firstPerson && !pose.done);
       mesh.material.uniforms.inkBlend.value=originalInk?pose.ink:0;
       // The matched opening is sharp; reduced moving render target; final 960.
       const pixels=pose.done||elapsed===0?960:480;
@@ -220,7 +223,7 @@ export function createView(canvas,resumePaper=null) {
       if(revealFinish!==finish)return false;
       cancelAnimationFrame(frame);
       revealFinish=null;
-      apply(END_MS,true);
+      apply(duration,true);
       mesh.material.releaseOriginalInk();
       onComplete?.();
       return true;
@@ -229,7 +232,7 @@ export function createView(canvas,resumePaper=null) {
     function descend(){
       if(revealFinish!==finish)return;
       const elapsed=start===undefined?0:performance.now()-start;
-      if(instant||reduced.matches||elapsed>=END_MS){finish();return;}
+      if(instant||reduced.matches||elapsed>=duration){finish();return;}
       apply(elapsed);
       start??=performance.now();
       frame=requestAnimationFrame(descend);

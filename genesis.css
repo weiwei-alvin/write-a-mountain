@@ -47,3 +47,4 @@ header,footer { z-index:5 }
 [data-phase=LOWERING] h1, [data-phase=REVEALING] h1 { visibility:hidden }
 [data-phase=WORLD_IDLE] #pick { bottom:2%; background:transparent }
 [data-phase=EXPLORE] footer { color:#28251d; text-shadow:0 1px 3px #fff }
+[data-phase=EXPLORE][data-quiet] :is(header,footer) { display:none }

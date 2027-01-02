@@ -183,6 +183,7 @@ function hideTerrain() {
 
 function enableOrbit() {
   phase('EXPLORE');
+  if(genesis)root.dataset.quiet='';
   activeReveal=null;skip.hidden=true;clearTimeout(graceTimer);cancelAnimationFrame(graceFrame);graceFrame=0;
   paper.hidden = true;
   model.classList.add('orbit');
@@ -352,6 +353,7 @@ const pick=document.querySelector('#pick');
 let finishTransition, tap;
 function phase(name){
   if(!genesis)return;
+  delete root.dataset.quiet;
   root.dataset.phase=name;
 
   pick.hidden=name!=='WORLD_IDLE';
@@ -448,12 +450,12 @@ async function openWorld(){
     if(e.type==='pointerup'){
       if(e.pointerId!==tap?.id)return;
       tap=null;
-      if(onSheet(e))lift();
+      lift();
       return;
     }
     if(phaseName()!=='WORLD_IDLE')return;
     if(!e.isPrimary || tap){releaseInput();return;}
-    if(e.button!==0 || !onSheet(e))return;
+    if(e.button!==0)return;
     tap={id:e.pointerId,x:e.clientX,y:e.clientY};
     model.setPointerCapture(tap.id);
   }
@@ -474,6 +476,17 @@ async function openWorld(){
   motion.addEventListener('change',()=>{if(motion.matches){finishTransition?.();view.finishReveal();}});
 }
 if(genesis){
+  // A click restores the toolbar. Orbit drags leave the composition alone.
+  let start;
+  model.addEventListener('pointerdown',e=>{start=[e.clientX,e.clientY]});
+  model.addEventListener('click',e=>{
+    if(phaseName()==='EXPLORE' && model.classList.contains('immersive') && start &&
+       Math.hypot(e.clientX-start[0],e.clientY-start[1])<5)
+      root.toggleAttribute('data-quiet');
+  });
+  addEventListener('keydown',e=>{
+    if(e.key==='Tab'||e.key==='Escape')delete root.dataset.quiet;
+  });
   openWorld();
 }
 else offerDemo(section);
