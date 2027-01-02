@@ -4,7 +4,7 @@
 
 **Blocked by:** 16 幼苗長成水墨樹林、22 真人試玩與修正
 
-**Status:** ready-for-agent
+**Status:** superseded-by-G04（2027-01-02 決議：第四字改為「生」喚出綠洲生靈，見 G04-sheng-awakens-life.md 與 ../PROGRESS.md）
 
 **期限:** 選做
 

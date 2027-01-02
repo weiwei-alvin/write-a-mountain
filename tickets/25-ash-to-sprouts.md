@@ -4,7 +4,7 @@
 
 **Blocked by:** 24 「火」點燃樹
 
-**Status:** ready-for-agent
+**Status:** superseded-by-G04（2027-01-02 決議：第四字改為「生」喚出綠洲生靈，見 G04-sheng-awakens-life.md 與 ../PROGRESS.md）
 
 **期限:** 選做
 

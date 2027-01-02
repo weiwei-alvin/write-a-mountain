@@ -7,3 +7,6 @@ Alvin Dai and Claude developed the initial [specification](../SPEC.md) and these
 - [Test reports and screenshots](../evidence/)
 
 A ticket describes a proposed task. Its checklist alone does not establish that the task was executed or passed.
+
+- [Progress ledger and 2027-01-02 barren-to-life ticket plan (`G02`–`G07`)](../PROGRESS.md)
+
